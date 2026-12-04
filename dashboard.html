@@ -700,6 +700,9 @@ a{
 .provider-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px;padding:10px;border:1px solid #dce8f2;border-radius:17px;background:linear-gradient(135deg,#f7fbff,#edf6ff);box-shadow:0 5px 16px rgba(26,82,125,.07)}
 .provider-choice-card.active{border-color:#2388e8;background:#eaf5ff;box-shadow:0 0 0 2px rgba(35,136,232,.13),0 5px 12px rgba(35,136,232,.09)}
 .provider-fallback{margin-top:12px;border:1px solid #dbeaf5;background:#f5faff;border-radius:13px;padding:11px;color:#617283;font-size:11px;line-height:1.5}
+.provider-important-notice{margin:-4px 0 14px;padding:12px 13px;border:1px solid #cfe5f8;border-left:3px solid var(--primary);border-radius:12px;background:var(--primary-soft);color:var(--text);font-size:11px;line-height:1.55}
+.provider-important-notice strong{display:block;margin-bottom:4px;color:var(--primary-dark);font-size:12px;font-weight:850}
+.provider-important-notice p{margin:0;color:#526579}
 .provider-fallback button{display:block;width:100%;text-align:left;color:#176fc3;background:transparent;font-weight:800;padding:6px 0 0}
 .provider-choice-card{
     min-width:0;
@@ -1651,6 +1654,11 @@ a{
                 <button type="button" class="provider-choice-card" id="allCountry2ProviderCard" role="tab" aria-selected="false"><span class="provider-choice-flag">🌐</span><span class="provider-choice-title">All Countries 2</span><span class="provider-choice-meta">More country options</span></button>
             </div>
 
+        <div id="allCountry2ImportantNotice" class="provider-important-notice hidden" role="note">
+            <strong>Important Notice</strong>
+            <p>Ensure your VPN matches the country of the number you purchase, especially for WhatsApp verification. Virtual numbers do not guarantee successful verification or SMS delivery, as third-party apps may reject or restrict them. GustoDigit is not responsible for verification failures or issues caused by external platforms.</p>
+        </div>
+
         <div class="stepper">
 
             <div
@@ -2584,6 +2592,7 @@ function providerFunctionUrl(provider){
 }
 function renderProviderTabs(){
  [["allCountryProviderCard","smsbower-api"],["allCountry2ProviderCard","virtual-sms-api"]].forEach(([id,key])=>{const b=$(id);if(!b)return;const active=activeNumberProvider===key;b.classList.toggle("active",active);b.setAttribute("aria-selected",active?"true":"false");});
+ const notice=$("allCountry2ImportantNotice");if(notice)notice.classList.toggle("hidden",activeNumberProvider!=="virtual-sms-api");
  const box=$("providerFallback");if(!box)return;
  const choices=activeNumberProvider==="smsbower-api"?[["All Countries 2","virtual-sms-api"]]:[["All Countries","smsbower-api"]];
  const message=activeNumberProvider==="virtual-sms-api"?"Number Not available? Pls try All Countries.":"Number Not available? Pls try All Countries 2.";
