@@ -1654,7 +1654,7 @@ a{
                 <button type="button" class="provider-choice-card" id="allCountry2ProviderCard" role="tab" aria-selected="false"><span class="provider-choice-flag">🌐</span><span class="provider-choice-title">All Countries 2</span><span class="provider-choice-meta">More country options</span></button>
             </div>
 
-        <div id="allCountry2ImportantNotice" class="provider-important-notice hidden" role="note">
+        <div id="allCountryImportantNotice" class="provider-important-notice hidden" role="note">
             <strong>Important Notice</strong>
             <p>Ensure your VPN matches the country of the number you purchase, especially for WhatsApp verification. Virtual numbers do not guarantee successful verification or SMS delivery, as third-party apps may reject or restrict them. GustoDigit is not responsible for verification failures or issues caused by external platforms.</p>
         </div>
@@ -1756,12 +1756,6 @@ a{
             class="step-panel"
             id="countryPanel"
         >
-            <div class="selection-label">
-                <strong id="countryHeading">Choose destination</strong>
-                <span id="countryCount">2 options</span>
-            </div>
-
-            
             <div id="allCountrySelector" style="margin-top:14px">
                 <div class="back-row hidden">
                     <button class="back-btn" type="button" id="backToProviderCards">← Back</button>
@@ -2592,7 +2586,7 @@ function providerFunctionUrl(provider){
 }
 function renderProviderTabs(){
  [["allCountryProviderCard","smsbower-api"],["allCountry2ProviderCard","virtual-sms-api"]].forEach(([id,key])=>{const b=$(id);if(!b)return;const active=activeNumberProvider===key;b.classList.toggle("active",active);b.setAttribute("aria-selected",active?"true":"false");});
- const notice=$("allCountry2ImportantNotice");if(notice)notice.classList.toggle("hidden",activeNumberProvider!=="virtual-sms-api");
+ const notice=$("allCountryImportantNotice");if(notice)notice.classList.toggle("hidden",activeNumberProvider!=="smsbower-api");
  const box=$("providerFallback");if(!box)return;
  const choices=activeNumberProvider==="smsbower-api"?[["All Countries 2","virtual-sms-api"]]:[["All Countries","smsbower-api"]];
  const message=activeNumberProvider==="virtual-sms-api"?"Number Not available? Pls try All Countries.":"Number Not available? Pls try All Countries 2.";
@@ -3030,8 +3024,6 @@ async function loadCountries(){
     countryLoading = false;
     $("providerChoiceOptions").classList.remove("hidden");
     $("allCountrySelector").classList.remove("hidden");
-    $("countryCount").textContent = "Loading countries...";
-    $("countryHeading").textContent = "Choose destination";
     $("countrySearch").value = "";
     $("countryOptions").classList.add("collapsed");
     showStepPanel(1);
@@ -3054,7 +3046,6 @@ async function chooseProvider(provider){
     $("allCountrySelector").classList.remove("hidden");
     countryLoading=false;
     ++countryRequestId;
-    $("countryHeading").textContent = "Select Country";
     $("countrySearch").value = "";
     $("countryOptions").classList.add("collapsed");
     $("countryOptions").innerHTML = '<div class="loading-state">Loading available countries...</div>';
