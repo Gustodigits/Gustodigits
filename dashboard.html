@@ -2743,13 +2743,15 @@ async function callProvider(
             const status = String(order.status || order.order_status || "")
                 .trim().toLowerCase().replace(/[ -]+/g, "_");
             const failedStatuses = [
-                "failed", "failure", "rejected", "refunded", "refund_pending",
+                "failed", "failure", "rejected", "refunded",
                 "purchase_failed", "cancelled_before_purchase", "reservation_failed"
             ];
             if (failedStatuses.includes(status)) return false;
             const number = String(
                 order.phone_number || order.phoneNumber || order.phone || order.number || ""
             ).trim();
+            const isUnconfirmedReservation = ["processing", "refund_pending"].includes(status) && Boolean(order.id || order.order_id);
+            if (isUnconfirmedReservation) return true;
             if (!number || number === "—" || /^(number purchased|pending|unknown)$/i.test(number)) return false;
             const activation = String(order.provider_activation_id || order.activation_id || order.activationId || order.numpool_order_id || "").trim().replace(/^smsbower:/i, "");
             if (!activation || activation.startsWith("pending:")) return false;
@@ -5460,10 +5462,14 @@ function isRenderableRealOrder(order){
     ).trim();
 
     const rejectedStatuses = [
-        "failed", "failure", "rejected", "refunded", "refund_pending",
+        "failed", "failure", "rejected", "refunded",
         "purchase_failed", "cancelled_before_purchase", "canceled_before_purchase",
         "reservation_failed"
     ];
+
+    if (["processing", "refund_pending"].includes(status) && (order.raw?.id || order.id)) {
+        return true;
+    }
 
     return Boolean(
         number &&
@@ -5524,12 +5530,14 @@ function normalizeOrder(
         statusRaw;
 
 
-    if (["failed", "failure", "rejected", "refunded", "refund_pending", "purchase_failed", "cancelled_before_purchase", "canceled_before_purchase", "reservation_failed"].includes(statusRaw.replace(/[ -]+/g, "_"))) {
+    if (["failed", "failure", "rejected", "refunded", "purchase_failed", "cancelled_before_purchase", "canceled_before_purchase", "reservation_failed"].includes(statusRaw.replace(/[ -]+/g, "_"))) {
         // Failed reservations must never be rendered as purchased numbers.
         return null;
     }
 
-    if (
+    if (statusRaw === "processing" || statusRaw === "refund_pending") {
+        status = statusRaw;
+    } else if (
         statusRaw.includes("receive") ||
         statusRaw.includes("success") ||
         statusRaw.includes("complete") ||
@@ -5646,36 +5654,35 @@ function renderPurchaseCard(
 ){
 
     const statusClass =
-        order.status;
+        order.status === "processing" || order.status === "refund_pending" ? "pending" : order.status;
 
 
     const statusText =
-        order.status ===
-        "received"
-
-            ? "Received"
-
-            : order.status ===
-              "cancelled"
-
-                ? "Cancelled"
-
-                : "Pending";
+        order.status === "processing"
+            ? "Confirming"
+            : order.status === "refund_pending"
+                ? "Refund pending"
+                : order.status === "received"
+                    ? "Received"
+                    : order.status === "cancelled"
+                        ? "Cancelled"
+                        : "Pending";
 
 
     const codeText =
-        order.code
+        order.status === "processing"
+            ? "Your payment is recorded. The provider response is being confirmed. Please do not purchase again yet."
+            : order.status === "refund_pending"
+                ? "Your refund is being processed."
+                : order.code
+                    ? `Code: ${escapeHtml(order.code)}`
+                    : "Code: Waiting for SMS";
 
-            ? `Code: ${escapeHtml(
-                order.code
-              )}`
 
-            : "Code: Waiting for SMS";
-
-
+    const confirmedActivation = String(order.activationId || order.raw?.provider_activation_id || order.raw?.activation_id || order.raw?.numpool_order_id || "").trim();
+    const canUseProviderActions = Boolean(confirmedActivation && !confirmedActivation.startsWith("pending:"));
     const actionButtons =
-        order.status ===
-        "pending"
+        order.status === "pending" && canUseProviderActions
 
             ? `
                 <div class="purchase-actions">
@@ -5686,11 +5693,7 @@ function renderPurchaseCard(
                         data-order-id="${
                             escapeHtml(
                                 String(
-                                    order.activationId ||
-                                    order.raw?.provider_activation_id ||
-                                    order.raw?.activation_id ||
-                                    order.id ||
-                                    ""
+                                    confirmedActivation
                                 )
                             )
                         }"
@@ -5704,11 +5707,7 @@ function renderPurchaseCard(
                         data-cancel-order="${
                             escapeHtml(
                                 String(
-                                    order.activationId ||
-                                    order.raw?.provider_activation_id ||
-                                    order.raw?.activation_id ||
-                                    order.id ||
-                                    ""
+                                    confirmedActivation
                                 )
                             )
                         }"
@@ -5754,7 +5753,9 @@ function renderPurchaseCard(
 
             <div class="purchase-number">
                 ${escapeHtml(
-                    order.number
+                    order.status === "processing" || order.status === "refund_pending"
+                        ? "Awaiting provider confirmation"
+                        : order.number
                 )}
             </div>
 
