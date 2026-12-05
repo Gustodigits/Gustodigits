@@ -2728,29 +2728,14 @@ async function callProvider(
 
     // Purchase history stays connected to the existing Supabase table.
     if(action === "orders"){
-        const [recentResult, reviewResult] = await Promise.all([
-            supabaseClient
-                .from("virtual_number_orders")
-                .select("*")
-                .eq("user_id", currentUser.id)
-                .order("created_at", { ascending:false })
-                .limit(100),
-            supabaseClient
-                .from("virtual_number_orders")
-                .select("*")
-                .eq("user_id", currentUser.id)
-                .in("status", ["processing", "refund_pending"])
-                .order("created_at", { ascending:false })
-                .limit(500)
-        ]);
+        const result = await supabaseClient
+            .from("virtual_number_orders")
+            .select("*")
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending:false })
+            .limit(100);
 
-        if(recentResult.error) throw recentResult.error;
-        if(reviewResult.error) throw reviewResult.error;
-        const uniqueOrders = new Map();
-        for(const order of [...(recentResult.data || []), ...(reviewResult.data || [])]){
-            if(order?.id) uniqueOrders.set(order.id, order);
-        }
-        const result = { data: [...uniqueOrders.values()], error: null };
+        if(result.error) throw result.error;
 
         // Do not turn wallet reservations, failed attempts, or refunds into
         // customer-facing purchased-number cards. Only real phone numbers pass.
