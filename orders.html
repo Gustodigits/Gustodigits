@@ -65,7 +65,7 @@ async function callProvider(action,payload={}){
   const {data:authData,error:authError}=await supabaseClient.auth.getUser();
   const userId=authData?.user?.id;
   if(authError||!userId)throw new Error('Your login session could not be verified. Please sign in again.');
-  const {data,error}=await supabaseClient.from('virtual_number_orders').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(100);
+  const {data,error}=await supabaseClient.from('virtual_number_orders').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(1000);
   if(error)throw new Error(error.message||'Your orders could not be loaded.');
   // Keep ownership filtering: the page must never show another customer's orders.
   // Numeric provider/server IDs (11, 362, 215, etc.) are valid historical provider values.
