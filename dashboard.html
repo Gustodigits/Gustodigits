@@ -2733,7 +2733,7 @@ async function callProvider(
             .select("*")
             .eq("user_id", currentUser.id)
             .order("created_at", { ascending:false })
-            .limit(100);
+            .limit(1000);
 
         if(result.error) throw result.error;
 
@@ -5465,6 +5465,10 @@ function isRenderableRealOrder(order){
         "reservation_failed"
     ];
 
+    // Order history includes cancelled/failed rows and paid reservations even
+    // when the provider did not return a phone number.
+    if (order.raw?.id || order.id) return true;
+
     return Boolean(
         number &&
         number !== "—" &&
@@ -5524,11 +5528,6 @@ function normalizeOrder(
         statusRaw;
 
 
-    if (["failed", "failure", "rejected", "refunded", "refund_pending", "purchase_failed", "cancelled_before_purchase", "canceled_before_purchase", "reservation_failed"].includes(statusRaw.replace(/[ -]+/g, "_"))) {
-        // Failed reservations must never be rendered as purchased numbers.
-        return null;
-    }
-
     if (
         statusRaw.includes("receive") ||
         statusRaw.includes("success") ||
@@ -5538,6 +5537,8 @@ function normalizeOrder(
         status = "received";
     } else if (statusRaw.includes("cancel")) {
         status = "cancelled";
+    } else if (["failed", "failure", "rejected", "refunded", "purchase_failed", "reservation_failed"].includes(statusRaw.replace(/[ -]+/g, "_"))) {
+        status = "failed";
     } else {
         // Receiving an OTP is displayed separately; only provider status
         // determines whether the verification itself is complete.
@@ -5660,7 +5661,11 @@ function renderPurchaseCard(
 
                 ? "Cancelled"
 
-                : "Pending";
+                : order.status === "failed"
+
+                    ? "Unsuccessful"
+
+                    : "Pending";
 
 
     const codeText =
@@ -5675,7 +5680,7 @@ function renderPurchaseCard(
 
     const actionButtons =
         order.status ===
-        "pending"
+        "pending" && order.activationId && !String(order.activationId).startsWith("pending:")
 
             ? `
                 <div class="purchase-actions">
