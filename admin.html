@@ -2690,30 +2690,32 @@ async function loadOrders(){
 
   try{
 
-    const {
-      data,
-      error
-    } =
-      await supabaseClient
-        .from(
-          "virtual_number_orders"
-        )
+    const [recentResult, reviewResult] = await Promise.all([
+      supabaseClient
+        .from("virtual_number_orders")
         .select("*")
-        .order(
-          "created_at",
-          {
-            ascending:false
-          }
-        )
-        .limit(100);
+        .order("created_at", { ascending:false })
+        .limit(100),
+      supabaseClient
+        .from("virtual_number_orders")
+        .select("*")
+        .in("status", ["processing", "refund_pending"])
+        .order("created_at", { ascending:false })
+        .limit(500)
+    ]);
 
-    if(error)
-      throw error;
+    if(recentResult.error) throw recentResult.error;
+    if(reviewResult.error) throw reviewResult.error;
 
-    allOrders =
-      Array.isArray(data)
-        ? data
-        : [];
+    // Keep the normal latest-orders list, but always include unresolved
+    // reservations even when they are older than the latest 100 purchases.
+    const uniqueOrders = new Map();
+    for(const order of [...(recentResult.data || []), ...(reviewResult.data || [])]){
+      if(order?.id) uniqueOrders.set(order.id, order);
+    }
+    allOrders = [...uniqueOrders.values()].sort((a,b) =>
+      new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+    );
 
     renderOrders();
 
@@ -2825,7 +2827,7 @@ function renderOrders(){
             <strong>
               ${escapeHtml(
                 order.phone_number ||
-                "-"
+                (String(order.status || "").toLowerCase() === "processing" ? "Awaiting provider confirmation" : "-")
               )}
             </strong>
           </td>
@@ -2879,7 +2881,7 @@ function renderOrders(){
                   )}'
                 )"
               >
-                Cancel
+                ${order.phone_number ? "Cancel" : "Refund reservation"}
               </button>`
 
               :
@@ -3247,7 +3249,7 @@ async function loadUserOrders(){
             <td>
               ${escapeHtml(
                 order.phone_number ||
-                "-"
+                (String(order.status || "").toLowerCase() === "processing" ? "Awaiting provider confirmation" : "-")
               )}
             </td>
 
@@ -3747,9 +3749,12 @@ async function cancelOrder(
     return;
   }
 
+  const unconfirmedReservation = String(activationId).startsWith("pending:");
   const confirmed =
     confirm(
-      "Cancel this virtual number and refund the customer?"
+      unconfirmedReservation
+        ? "This order has no confirmed provider number ID. Refund the customer's wallet reservation? If the provider assigned a number despite the missing response, this action will not cancel that provider-side number."
+        : "Cancel this virtual number and refund the customer?"
     );
 
   if(!confirmed)
