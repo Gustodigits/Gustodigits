@@ -68,11 +68,16 @@ async function callProvider(action,payload={}){
   const {data:authData,error:authError}=await supabaseClient.auth.getUser();
   const userId=authData?.user?.id;
   if(authError||!userId)throw new Error('Your login session could not be verified. Please sign in again.');
-  const {data,error}=await supabaseClient.from('virtual_number_orders').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(100);
-  if(error)throw new Error(error.message||'Your orders could not be loaded.');
+  const [recentResult,reviewResult]=await Promise.all([
+   supabaseClient.from('virtual_number_orders').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(100),
+   supabaseClient.from('virtual_number_orders').select('*').eq('user_id',userId).in('status',['processing','refund_pending']).order('created_at',{ascending:false}).limit(500)
+  ]);
+  if(recentResult.error||reviewResult.error)throw new Error((recentResult.error||reviewResult.error).message||'Your orders could not be loaded.');
+  // Always include unresolved reservations, even when they are older than the latest 100.
+  const uniqueRows=new Map();
+  for(const order of [...(recentResult.data||[]),...(reviewResult.data||[])])if(order?.id)uniqueRows.set(order.id,order);
   // Keep ownership filtering: the page must never show another customer's orders.
-  // Numeric provider/server IDs (11, 362, 215, etc.) are valid historical provider values.
-  const rows=data||[];
+  const rows=[...uniqueRows.values()];
   const visible=rows.filter(order=>Boolean(normalizeOrder(order)));
   return {ok:true,orders:visible};
  }
