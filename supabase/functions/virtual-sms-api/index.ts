@@ -325,15 +325,16 @@ async function getExchangeRate(): Promise<number> {
   );
 }
 
-async function getMarkup(countryKey: string, serviceCode: string): Promise<number> {
+async function getPricingRule(countryKey: string, serviceCode: string): Promise<Obj> {
   const { data, error } = await db
     .from("virtual_number_markup_rules")
-    .select("server,country_key,service_code,markup_percent,is_active")
+    .select("server,country_key,service_code,pricing_mode,markup_percent,fixed_price_ngn,is_active,updated_at")
     .eq("server", "virtualsms")
-    .eq("is_active", true);
+    .eq("is_active", true)
+    .order("updated_at", { ascending: false });
 
   if (error) {
-    console.error("Markup lookup failed:", error.message);
+    console.error("VirtualSMS pricing lookup failed:", error.message);
     throw new ApiError("Pricing configuration could not be loaded.", 500);
   }
 
@@ -350,13 +351,24 @@ async function getMarkup(countryKey: string, serviceCode: string): Promise<numbe
     find(str(countryKey), null) ??
     find(null, null);
 
-  const markup = rule ? num(rule.markup_percent) : DEFAULT_MARKUP_PERCENT;
-
-  if (!Number.isFinite(markup) || markup < 0) {
-    throw new ApiError("The configured markup is invalid.", 500);
+  if (!rule) {
+    return { pricing_mode: "markup", markup_percent: DEFAULT_MARKUP_PERCENT, fixed_price_ngn: null };
   }
 
-  return markup;
+  const mode = str(rule.pricing_mode || "markup");
+  if (mode === "fixed") {
+    const fixed = num(rule.fixed_price_ngn);
+    if (!Number.isFinite(fixed) || fixed <= 0) {
+      throw new ApiError("The configured fixed price is invalid.", 500);
+    }
+    return { ...rule, pricing_mode: "fixed", fixed_price_ngn: fixed };
+  }
+
+  const markup = num(rule.markup_percent);
+  if (mode !== "markup" || !Number.isFinite(markup) || markup < 0) {
+    throw new ApiError("The configured markup is invalid.", 500);
+  }
+  return { ...rule, pricing_mode: "markup", markup_percent: markup };
 }
 
 async function listCountries(service?: string): Promise<Obj[]> {
@@ -449,20 +461,26 @@ async function getQuote(country: string, service: string): Promise<Obj> {
 
   if (!(await serviceEnabled(country, service))) throw new ApiError("This service is currently unavailable. Please choose another service.", 409, "SERVICE_DISABLED");
 
-  const [exchangeRate, markupPercent] = await Promise.all([
+  const [exchangeRate, pricingRule] = await Promise.all([
     getExchangeRate(),
-    getMarkup(country, service),
+    getPricingRule(country, service),
   ]);
 
+  const pricingMode = str(pricingRule.pricing_mode || "markup");
+  const markupPercent = pricingMode === "markup" ? num(pricingRule.markup_percent) : 0;
   const customerPriceNgn = money(
-    providerUsd * exchangeRate * (1 + markupPercent / 100),
+    pricingMode === "fixed"
+      ? num(pricingRule.fixed_price_ngn)
+      : providerUsd * exchangeRate * (1 + markupPercent / 100),
   );
 
   return {
     ok: true,
     providerUsd,
     exchangeRate,
+    pricingMode,
     markupPercent,
+    fixedPriceNgn: pricingMode === "fixed" ? customerPriceNgn : null,
     customerPriceNgn,
     price: customerPriceNgn,
     currency: "NGN",
@@ -1301,15 +1319,19 @@ async function adminAction(body: Obj, userId: string): Promise<Obj> {
     const markup = num(body.markup_percent ?? DEFAULT_MARKUP_PERCENT);
     const fixed = num(body.fixed_price_ngn);
     if (!["markup","fixed"].includes(mode) || (mode === "markup" && markup < 0) || (mode === "fixed" && fixed <= 0)) throw new ApiError("Enter a valid markup or fixed price.");
-    let q = db.from("virtual_number_markup_rules").select("id").eq("server","virtualsms");
+    let q = db.from("virtual_number_markup_rules").select("id").eq("server","virtualsms").is("server_id",null);
     q = country ? q.eq("country_key",country) : q.is("country_key",null);
     q = service ? q.eq("service_code",service) : q.is("service_code",null);
-    const { data: found } = await q.limit(1).maybeSingle();
+    const { data: found, error: lookupError } = await q.order("updated_at", { ascending: false }).limit(1).maybeSingle();
+    if (lookupError) throw new ApiError("Could not check the existing pricing rule.",500);
     const values = { server:"virtualsms", country_key:country, service_code:service, server_id:null, pricing_mode:mode, markup_percent:mode==="markup"?markup:100, fixed_price_ngn:mode==="fixed"?fixed:null, is_active:true, updated_at:new Date().toISOString() };
     const result = found
       ? await db.from("virtual_number_markup_rules").update(values).eq("id",found.id).select("*").single()
       : await db.from("virtual_number_markup_rules").insert(values).select("*").single();
-    if (result.error) throw new ApiError("Could not save pricing rule.",500);
+    if (result.error || !result.data) {
+      console.error("VirtualSMS pricing save failed:", result.error?.message || "No row returned");
+      throw new ApiError("Could not save pricing rule.",500);
+    }
     return { ok:true, rule:result.data };
   }
   if (action === "delete_price_rule") {
