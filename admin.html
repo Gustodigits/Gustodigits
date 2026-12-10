@@ -1939,6 +1939,7 @@ let currentUser = null;
 let users = [];
 let allOrders = [];
 let allTransactions = [];
+let dashboardStats = null;
 
 let currentViewedUser = null;
 let walletAction = null;
@@ -2445,15 +2446,54 @@ function showPage(
 
 async function loadEverything(){
 
-  // Keep the initial admin load lightweight. SMSBower data is loaded only
-  // when its menu is opened, and order/transaction queries are capped.
+  // Dashboard totals are calculated in PostgreSQL with exact COUNT/SUM
+  // queries, independently of the 1,000-row Data API response limit.
   await Promise.allSettled([
+    loadDashboardStats(),
     loadUsers(),
     loadOrders(),
     loadTransactions()
   ]);
 
   updateStats();
+}
+
+async function loadDashboardStats(){
+
+  try{
+
+    const {
+      data,
+      error
+    } =
+      await supabaseClient.rpc(
+        "admin_dashboard_stats"
+      );
+
+    if(error)
+      throw error;
+
+    if(!data || typeof data !== "object")
+      throw new Error("Dashboard statistics returned an invalid response.");
+
+    dashboardStats = data;
+
+    updateStats();
+
+  }catch(err){
+
+    console.error("Dashboard statistics error:",err);
+
+    dashboardStats = null;
+
+    updateStats();
+
+    showToast(
+      err.message ||
+      "Unable to load exact dashboard statistics.",
+      "error"
+    );
+  }
 }
 
 
@@ -4158,44 +4198,35 @@ async function saveSmsDisplaySettings(){let country_id=document.getElementById("
 
 function updateStats(){
 
+  const unavailable = "—";
+
   document.getElementById(
     "statUsers"
   ).textContent =
-    users.length;
-
-
-  const totalBalance =
-    users.reduce(
-      (
-        sum,
-        user
-      ) =>
-        sum +
-        Number(
-          user.wallet_balance ||
-          0
-        ),
-      0
-    );
+    dashboardStats
+      ? Number(dashboardStats.total_users || 0).toLocaleString()
+      : unavailable;
 
   document.getElementById(
     "statBalance"
   ).textContent =
-    formatMoney(
-      totalBalance
-    );
-
+    dashboardStats
+      ? formatMoney(dashboardStats.total_wallet_balance || 0)
+      : unavailable;
 
   document.getElementById(
     "statOrders"
   ).textContent =
-    allOrders.length;
-
+    dashboardStats
+      ? Number(dashboardStats.total_orders || 0).toLocaleString()
+      : unavailable;
 
   document.getElementById(
     "statTransactions"
   ).textContent =
-    allTransactions.length;
+    dashboardStats
+      ? Number(dashboardStats.total_transactions || 0).toLocaleString()
+      : unavailable;
 }
 
 
