@@ -60,6 +60,7 @@
 
   start().catch(error=>{
     console.error("GustoDigits customer preview:",error);
+    try{sessionStorage.removeItem("gusto_admin_preview");sessionStorage.removeItem(STORAGE_KEY);}catch{}
     spinner.style.display="none";
     heading.textContent="Could not open customer account";
     message.textContent="The secure customer session could not be created. Return to the admin tab and try again.";
