@@ -4086,7 +4086,7 @@ async function loadSalesOverview(){
   select.innerHTML='<option value="all">All services</option>'+options.map(x=>'<option value="'+escapeHtml(x.service_key).replace(/"/g,"&quot;")+'">'+escapeHtml(x.service_label)+'</option>').join("");
   select.value=options.some(x=>x.service_key===previous)?previous:"all";
   await renderSalesOverview();
-  note.textContent="Sales are calculated from actual virtual-number orders in the selected date range.";
+  if(document.getElementById("salesProfit").textContent!=="Unavailable")note.textContent="Sales and profit are calculated from actual virtual-number orders and their saved provider costs in the selected date range.";
  }catch(e){note.textContent="Unable to load sales: "+(e.message||"Unknown error");showToast("Unable to load sales overview.","error");}
 }
 async function renderSalesOverview(){
