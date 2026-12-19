@@ -1647,7 +1647,7 @@ td{
 
 
       <div class="action-row" style="margin-bottom:18px">
-        <button class="small-btn blue-btn" onclick="loginAsCustomer()">Login as customer</button>
+        <button class="small-btn blue-btn" id="loginAsCustomerBtn" onclick="loginAsCustomer()">Login as customer</button>
         <button
           class="small-btn green-btn"
           onclick="openWalletAction('add')"
@@ -4122,6 +4122,8 @@ async function loginAsCustomer(){
  if(!currentViewedUser?.user_id){showToast("Select a customer first.","error");return;}
  const previewTab=window.open("about:blank","_blank");
  if(!previewTab){showToast("Allow pop-ups for this admin page, then try Login as customer again.","error");return;}
+ const trigger=document.getElementById("loginAsCustomerBtn");
+ if(trigger){trigger.disabled=true;trigger.textContent="Opening…";}
  try{
   previewTab.opener=null;
   previewTab.document.title="Opening customer account";
@@ -4142,6 +4144,8 @@ async function loginAsCustomer(){
  }catch(e){
   try{previewTab.close();}catch{}
   showToast(e.message||"Customer preview failed.","error");
+ }finally{
+  if(trigger){trigger.disabled=false;trigger.textContent="Login as customer";}
  }
 }
 /* =========================================================
