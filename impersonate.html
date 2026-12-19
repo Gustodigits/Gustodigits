@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Opening customer account — Gustodigits</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#f3f7fc;color:#172033;font-family:Arial,sans-serif}.card{width:min(420px,100%);padding:28px;background:#fff;border:1px solid #e4eaf2;border-radius:18px;box-shadow:0 12px 40px rgba(20,55,90,.08);text-align:center}.spinner{width:34px;height:34px;border:3px solid #dbeafe;border-top-color:#1677ff;border-radius:50%;margin:0 auto 18px;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}h1{font-size:20px;margin:0 0 9px}p{font-size:13px;line-height:1.6;color:#64748b;margin:0}#error{color:#b42318;margin-top:14px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="spinner" id="spinner"></div>
+  <h1 id="heading">Opening customer account</h1>
+  <p id="message">Creating a separate customer session. Your administrator session will remain open in its original tab.</p>
+  <p id="error" role="alert"></p>
+</main>
+<script>
+(() => {
+  "use strict";
+  const SUPABASE_URL="https://gvuaxtsdpmrragkkjowv.supabase.co";
+  const SUPABASE_KEY="sb_publishable_oDAsADaZzLDiFX0cXogUyw_tTQYCa2k";
+  const STORAGE_KEY="gusto-admin-preview-auth";
+  const heading=document.getElementById("heading");
+  const message=document.getElementById("message");
+  const errorBox=document.getElementById("error");
+  const spinner=document.getElementById("spinner");
+
+  async function start(){
+    const params=new URLSearchParams(location.search);
+    const tokenHash=params.get("token_hash");
+    const type=params.get("type");
+    history.replaceState({},document.title,location.pathname);
+    if(!tokenHash || (type!=="magiclink" && type!=="email")){
+      throw new Error("This customer preview link is missing or invalid. Return to the admin page and try again.");
+    }
+
+    sessionStorage.setItem("gusto_admin_preview","1");
+    const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+      auth:{
+        storage:window.sessionStorage,
+        storageKey:STORAGE_KEY,
+        persistSession:true,
+        autoRefreshToken:true,
+        detectSessionInUrl:false,
+        flowType:"implicit"
+      }
+    });
+
+    const {data,error}=await client.auth.verifyOtp({token_hash:tokenHash,type:"email"});
+    if(error)throw error;
+    if(!data?.session || !data?.user)throw new Error("Supabase did not create a customer session.");
+
+    heading.textContent="Customer account opened";
+    message.textContent="Your administrator account remains signed in separately. Redirecting to the customer's dashboard…";
+    location.replace("dashboard.html");
+  }
+
+  start().catch(error=>{
+    console.error("GustoDigits customer preview:",error);
+    spinner.style.display="none";
+    heading.textContent="Could not open customer account";
+    message.textContent="The secure customer session could not be created. Return to the admin tab and try again.";
+    errorBox.textContent=error?.message || "An unexpected error occurred.";
+  });
+})();
+</script>
+</body>
+</html>
