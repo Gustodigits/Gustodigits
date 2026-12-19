@@ -1816,6 +1816,21 @@ body.selection-open .selector-list.collapsed{display:none}
 .option-icon .service-icon-frame{width:30px;height:30px;flex:0 0 30px;background:transparent}
 .option-icon .service-brand-image{width:22px!important;height:22px!important;flex-basis:22px}
 
+
+/* Strict icon sizing: one icon only, no stacked phone/brand glyphs */
+.service-icon-frame{width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;min-height:30px!important;max-height:30px!important;flex:0 0 30px!important;display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;overflow:hidden!important;border-radius:9px!important}
+.service-brand-image{display:block!important;width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;min-height:22px!important;max-height:22px!important;object-fit:contain!important;position:relative!important;z-index:2!important;flex:none!important}
+.service-generic-icon{display:none;width:21px!important;height:21px!important;position:absolute!important;inset:4px!important;z-index:1!important}
+.service-brand-image:not([src=""])+.service-generic-icon{display:none!important}
+.quick-pick-icon .service-icon-frame{width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;flex:0 0 30px!important}
+.quick-pick-icon .service-brand-image{width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important}
+.option-icon{width:34px!important;height:34px!important;min-width:34px!important;max-width:34px!important;flex:0 0 34px!important}
+.option-icon .service-icon-frame{width:28px!important;height:28px!important;min-width:28px!important;max-width:28px!important;flex:0 0 28px!important;background:transparent!important}
+.option-icon .service-brand-image{width:21px!important;height:21px!important;min-width:21px!important;max-width:21px!important}
+.how-it-works-hint{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:max-content!important;max-width:100%!important;min-height:34px!important;margin:0 0 12px!important;padding:5px 9px!important;border:1px solid #e0d7ff!important;border-radius:9px!important;background:#f5f0ff!important;color:#6941a5!important;font-size:11px!important;font-weight:750!important}
+.how-it-works-hint .notice-info-btn{width:22px!important;height:22px!important;min-width:22px!important;flex:0 0 22px!important;border-color:#d7c6ff!important;background:#fff!important;color:#7044b5!important;font-size:14px!important}
+.provider-notice-modal{border-top:4px solid #8251c8!important}
+
 </style>
 </head>
 
@@ -3596,50 +3611,37 @@ function countryFlag(country){
 function serviceIcon(service){
  const raw=service?.raw&&typeof service.raw==="object"?service.raw:service||{};
  const name=String(serviceName(service)||serviceCode(service)||"Service").trim();
- const code=String(serviceCode(service)||"").trim();
- const norm=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
- const identity=norm(name+" "+code);
- const brandRules=[
-  [/whatsapp/,"whatsapp","whatsapp.com"],[/telegram/,"telegram","telegram.org"],[/facebook|meta/,"facebook","facebook.com"],
-  [/instagram/,"instagram","instagram.com"],[/tiktok/,"tiktok","tiktok.com"],[/snapchat/,"snapchat","snapchat.com"],
-  [/openai|chatgpt/,"openai","openai.com"],[/discord/,"discord","discord.com"],[/google voice/,"googlevoice","voice.google.com"],
-  [/google|gmail/,"google","google.com"],[/youtube/,"youtube","youtube.com"],[/twitter|^x$/,"x","x.com"],
-  [/microsoft|outlook|hotmail/,"microsoft","microsoft.com"],[/apple|icloud/,"apple","apple.com"],
-  [/spotify/,"spotify","spotify.com"],[/reddit/,"reddit","reddit.com"],[/linkedin/,"linkedin","linkedin.com"],
-  [/uber/,"uber","uber.com"],[/airbnb/,"airbnb","airbnb.com"],[/netflix/,"netflix","netflix.com"],[/amazon/,"amazon","amazon.com"],
-  [/steam/,"steam","steampowered.com"],[/paypal/,"paypal","paypal.com"],[/twitch/,"twitch","twitch.tv"],[/roblox/,"roblox","roblox.com"],
-  [/wechat/,"wechat","wechat.com"],[/line/,"line","line.me"],[/viber/,"viber","viber.com"],[/signal/,"signal","signal.org"],
-  [/yahoo/,"yahoo","yahoo.com"],[/yandex/,"yandex","yandex.com"],[/tinder/,"tinder","tinder.com"],
-  [/pinterest/,"pinterest","pinterest.com"],[/tumblr/,"tumblr","tumblr.com"],[/quora/,"quora","quora.com"],
-  [/capcut/,"capcut","capcut.com"],[/canva/,"canva","canva.com"],[/binance/,"binance","binance.com"],[/bybit/,"bybit","bybit.com"],
-  [/midjourney/,"midjourney","midjourney.com"],[/claude|anthropic/,"claude","claude.ai"],[/perplexity/,"perplexity","perplexity.ai"],
-  [/gemini/,"gemini","gemini.google.com"],[/humble.?bundle/,"humblebundle","humblebundle.com"],[/vercel/,"vercel","vercel.com"],
-  [/wamba/,"wamba","wamba.com"],[/immowelt/,"immowelt","immowelt.de"],[/junglee.?rummy/,"junglee","jungleerummy.com"]
+ const identity=String(name+" "+(serviceCode(service)||"")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+ const rules=[
+  [/whatsapp/,"whatsapp.com"],[/telegram/,"telegram.org"],[/facebook|meta/,"facebook.com"],[/instagram/,"instagram.com"],[/tiktok/,"tiktok.com"],[/snapchat/,"snapchat.com"],
+  [/openai|chatgpt/,"openai.com"],[/discord/,"discord.com"],[/googlevoice/,"voice.google.com"],[/google|gmail/,"google.com"],[/youtube/,"youtube.com"],[/twitter|^x$/,"x.com"],
+  [/microsoft|outlook|hotmail/,"microsoft.com"],[/apple|icloud/,"apple.com"],[/spotify/,"spotify.com"],[/reddit/,"reddit.com"],[/linkedin/,"linkedin.com"],
+  [/uber/,"uber.com"],[/airbnb/,"airbnb.com"],[/netflix/,"netflix.com"],[/amazon/,"amazon.com"],[/steam/,"steampowered.com"],[/paypal/,"paypal.com"],
+  [/twitch/,"twitch.tv"],[/roblox/,"roblox.com"],[/wechat/,"wechat.com"],[/line/,"line.me"],[/viber/,"viber.com"],[/signal/,"signal.org"],
+  [/yahoo/,"yahoo.com"],[/yandex/,"yandex.com"],[/tinder/,"tinder.com"],[/pinterest/,"pinterest.com"],[/tumblr/,"tumblr.com"],[/quora/,"quora.com"],
+  [/capcut/,"capcut.com"],[/canva/,"canva.com"],[/binance/,"binance.com"],[/bybit/,"bybit.com"],[/midjourney/,"midjourney.com"],
+  [/claude|anthropic/,"claude.ai"],[/perplexity/,"perplexity.ai"],[/gemini/,"gemini.google.com"],[/humble.?bundle/,"humblebundle.com"],
+  [/vercel/,"vercel.com"],[/wamba/,"wamba.com"],[/immowelt/,"immowelt.de"],[/junglee.?rummy/,"jungleerummy.com"]
  ];
- const found=brandRules.find(([re])=>re.test(identity));
- const brand=found?.[1]||"";
- const domain=found?.[2]||"";
- const supplied=[];
- const fields=["icon_url","iconUrl","logo_url","logoUrl","image_url","imageUrl","icon","logo","image","avatar","service_icon","serviceIcon","service_logo","serviceLogo","photo","picture"];
+ const match=rules.find(([re])=>re.test(identity));
+ const fields=["icon_url","iconUrl","logo_url","logoUrl","image_url","imageUrl","icon","logo","image","avatar","service_icon","serviceIcon","service_logo","serviceLogo"];
+ let providerUrl="";
  for(const obj of [raw,raw.data,raw.service,raw.provider,service]){
   if(!obj||typeof obj!=="object")continue;
-  for(const key of fields){
-   const v=obj[key];
-   if(typeof v==="string"&&/^https?:\/\//i.test(v)&&!supplied.includes(v))supplied.push(v);
-  }
+  for(const k of fields){const v=obj[k];if(typeof v==="string"&&/^https?:\/\//i.test(v)){providerUrl=v;break;}}
+  if(providerUrl)break;
  }
- const providerUrl=supplied[0]||"";
- const favicon=domain?"https://www.google.com/s2/favicons?domain="+encodeURIComponent(domain)+"&sz=128":"";
- const src=providerUrl||favicon;
- const fallbackByName={
-  casino:'<path d="M12 3 21 8v8l-9 5-9-5V8z"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/>',
-  money:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18M15 14h2"/>',
-  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-  default:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M10 17h4"/>'
- };
- const fallbackKey=/casino|bet|gambl|rummy|game|gaming/i.test(identity)?"casino":/money|wallet|cash|bank/i.test(identity)?"money":/mail|email|yahoo|outlook/i.test(identity)?"mail":"default";
- const fallback='<svg class="service-generic-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+fallbackByName[fallbackKey]+'</svg>';
- const image=src?'<img class="service-brand-image" src="'+escapeHtml(src)+'" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':"";
+ const domain=match?.[1]||"";
+ const src=providerUrl||(domain?"https://www.google.com/s2/favicons?domain="+encodeURIComponent(domain)+"&sz=128":"");
+ const fallbackPaths=[
+  [/casino|bet|gambl/,'<path d="M12 3 21 8v8l-9 5-9-5V8z"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/>'],
+  [/money|wallet|cash|bank/,'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18M15 14h2"/>'],
+  [/mail|email|yahoo|outlook/,'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'],
+  [/game|rummy/,'<path d="M6 9h12a4 4 0 0 1 4 4l-1 4a2 2 0 0 1-3 1l-3-3H9l-3 3a2 2 0 0 1-3-1l-1-4a4 4 0 0 1 4-4z"/>']
+ ];
+ const path=fallbackPaths.find(([re])=>re.test(identity))?.[1]||'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M10 17h4"/>';
+ const fallback='<svg class="service-generic-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+ const image=src?'<img class="service-brand-image" src="'+escapeHtml(src)+'" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'">':"";
  return '<span class="service-icon-frame">'+image+fallback+'</span>';
 }
 function renderCountryQuickPicks(){
