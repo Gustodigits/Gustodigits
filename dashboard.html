@@ -1865,9 +1865,6 @@ body.selection-open .selector-list.collapsed{display:none}
       </div>
     </div>
     <div class="header-right">
-      <button class="icon-btn notification-btn" id="refreshBtn" type="button" aria-label="Refresh dashboard" title="Refresh">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
-      </button>
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -6639,57 +6636,6 @@ $("logoutBtn")
             location.replace(
                 "login.html"
             );
-
-        }
-    );
-
-
-/* =========================================================
-REFRESH
-========================================================= */
-
-$("refreshBtn")
-    .addEventListener(
-        "click",
-        async () => {
-
-            await Promise.allSettled([
-
-                loadWalletBalance(),
-
-                loadRecentPurchases()
-
-            ]);
-
-
-            if(
-                currentStep === 1
-            ){
-
-                await loadCountries();
-
-            }
-
-
-            if(
-                currentStep === 2 &&
-                selectedCountry
-            ){
-
-                await loadServices();
-
-            }
-
-
-            if(
-                currentStep === 3 &&
-                selectedCountry &&
-                selectedService
-            ){
-
-                await loadServers();
-
-            }
 
         }
     );
