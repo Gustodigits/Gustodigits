@@ -3493,7 +3493,7 @@ function renderCountryQuickPicks(){
  const preferred=[["US",["united states","usa"]],["GB",["united kingdom","uk","great britain"]],["DE",["germany"]],["CA",["canada"]],["FR",["france"]]];
  const used=new Set(),list=[];
  preferred.forEach(([code,names])=>{
-   const found=countries.find(c=>names.includes(countryName(c).trim().toLowerCase())||[country?.code,country?.iso2,country?.country_code,countryKey(c)].some(v=>String(v||"").toUpperCase()===code));
+   const found=countries.find(c=>names.includes(countryName(c).trim().toLowerCase())||[c?.code,c?.iso2,c?.country_code,c?.country_key,countryKey(c)].some(v=>String(v||"").toUpperCase()===code));
    if(found&&!used.has(countryKey(found))){used.add(countryKey(found));list.push(found);}
  });
  countries.forEach(c=>{if(list.length<5&&!used.has(countryKey(c))){used.add(countryKey(c));list.push(c);}});
