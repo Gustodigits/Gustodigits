@@ -1789,6 +1789,19 @@ body.selection-open .selector-list.collapsed{display:none}
 .provider-notice-divider{height:1px;background:#e8edf4;margin:14px 0}
 .provider-notice-close{position:absolute;right:13px;top:10px;border:0;background:#f1f5f9;border-radius:50%;width:32px;height:32px;font-size:23px;color:#42536a}
 .provider-notice-done{width:100%;border:0;border-radius:12px;background:#2167e8;color:#fff;padding:13px;font-weight:800;margin-top:10px}
+
+/* Provider catalogue artwork and readable quick picks */
+.service-icon-frame{position:relative;overflow:hidden}
+.service-brand-image{position:relative;z-index:2;width:27px;height:27px;object-fit:contain;display:block}
+.service-generic-icon{position:absolute;inset:7px;width:24px;height:24px;z-index:1}
+.quick-pick{min-width:96px;max-width:138px;min-height:76px;padding:9px 11px;gap:6px}
+.quick-pick-icon{display:flex;align-items:center;justify-content:center;min-height:34px;width:100%;font-size:25px;line-height:1}
+.quick-pick-icon .service-icon-frame{width:34px;height:34px;flex:0 0 34px;border-radius:10px}
+.quick-pick-icon .service-brand-image{width:25px;height:25px}
+.quick-pick-icon .service-generic-icon{inset:5px;width:24px;height:24px}
+.quick-pick-icon .country-flag-image{width:34px;height:25px;object-fit:contain}
+.quick-pick-name{white-space:normal;overflow:visible;text-overflow:clip;text-align:center;line-height:1.2;min-height:22px;display:flex;align-items:center;justify-content:center}
+
 </style>
 </head>
 
@@ -3569,33 +3582,52 @@ function countryFlag(country){
 function serviceIcon(service){
  const raw=service?.raw&&typeof service.raw==="object"?service.raw:service||{};
  const name=String(serviceName(service)||serviceCode(service)||"Service").trim();
- const norm=name.toLowerCase().replace(/[^a-z0-9]/g,"");
+ const code=String(serviceCode(service)||"").trim();
+ const norm=(v)=>String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+ const identity=norm(name+" "+code);
  const aliases={
- whatsapp:"whatsapp",telegram:"telegram",facebook:"facebook",instagram:"instagram",tiktok:"tiktok",snapchat:"snapchat",openai:"openai",chatgpt:"openai",discord:"discord",googlevoice:"googlevoice",googlevoip:"googlevoice",google:"google",gmail:"gmail",youtube:"youtube",twitter:"x",x:"x",microsoft:"microsoft",outlook:"microsoftoutlook",apple:"apple",icloud:"icloud",spotify:"spotify",reddit:"reddit",linkedin:"linkedin",uber:"uber",airbnb:"airbnb",netflix:"netflix",amazon:"amazon",steam:"steam",paypal:"paypal",twitch:"twitch",roblox:"roblox",wechat:"wechat",line:"line",viber:"viber",signal:"signal",yahoo:"yahoo",yandex:"yandex",tinder:"tinder",pinterest:"pinterest",tumblr:"tumblr",quora:"quora",capcut:"capcut",canva:"canva",binance:"binance",bybit:"bybit",midjourney:"midjourney",claude:"claude",anthropic:"anthropic",perplexity:"perplexity",gemini:"googlegemini",ewallet:"wallet",casino:"gambling",bet:"gambling",gambling:"gambling",bank:"bank",banking:"bank",email:"mail",mail:"mail",dating:"heart",delivery:"truck",shopping:"shopping",rideshare:"car",taxi:"car",crypto:"bitcoin",exchange:"bitcoin",gaming:"gamepad",game:"gamepad"
+  whatsapp:"whatsapp",telegram:"telegram",facebook:"facebook",instagram:"instagram",tiktok:"tiktok",snapchat:"snapchat",
+  openai:"openai",chatgpt:"openai",discord:"discord",googlevoice:"googlevoice",googlevoip:"googlevoice",gmail:"gmail",google:"google",
+  youtube:"youtube",twitter:"x",microsoft:"microsoft",outlook:"microsoftoutlook",hotmail:"microsoftoutlook",apple:"apple",icloud:"icloud",
+  spotify:"spotify",reddit:"reddit",linkedin:"linkedin",uber:"uber",airbnb:"airbnb",netflix:"netflix",amazon:"amazon",steam:"steam",
+  paypal:"paypal",twitch:"twitch",roblox:"roblox",wechat:"wechat",line:"line",viber:"viber",signal:"signal",yahoo:"yahoo",yandex:"yandex",
+  tinder:"tinder",pinterest:"pinterest",tumblr:"tumblr",quora:"quora",capcut:"capcut",canva:"canva",binance:"binance",bybit:"bybit",
+  midjourney:"midjourney",claude:"claude",anthropic:"anthropic",perplexity:"perplexity",gemini:"googlegemini",
+  humblebundle:"humblebundle",vercel:"vercel",wamba:"wamba",immowelt:"immowelt",junglee:"junglee",
+  casino:"gambling",bet:"gambling",gambling:"gambling",dreammoney:"wallet",ewallet:"wallet",wallet:"wallet",
+  bank:"bank",banking:"bank",email:"mail",mail:"mail",dating:"heart",delivery:"truck",shopping:"shopping",
+  rideshare:"car",taxi:"car",crypto:"bitcoin",exchange:"bitcoin",gaming:"gamepad",game:"gamepad",rummy:"gamepad"
  };
- const key=Object.keys(aliases).sort((a,b)=>b.length-a.length).find(k=>norm.includes(k));
- const brand=key?aliases[key]:(/^[a-z0-9]+$/.test(norm)?norm:"");
- const urls=[];
- for(const obj of [raw,raw.data,raw.service,service]){
+ const keys=Object.keys(aliases).sort((a,b)=>b.length-a.length);
+ const matched=keys.find(k=>identity.includes(k));
+ const brand=matched?aliases[matched]:"";
+ const supplied=[];
+ const fields=["icon_url","iconUrl","logo_url","logoUrl","image_url","imageUrl","icon","logo","image","avatar","service_icon","serviceIcon","service_logo","serviceLogo","photo","picture"];
+ for(const obj of [raw,raw.data,raw.service,raw.provider,service]){
   if(!obj||typeof obj!=="object")continue;
-  for(const k of ["icon_url","iconUrl","logo_url","logoUrl","image_url","imageUrl","icon","logo","image","avatar","service_icon","serviceIcon","service_logo","serviceLogo"]){const v=obj[k];if(typeof v==="string"&&/^https?:\/\//i.test(v))urls.push(v);}
+  for(const key of fields){const value=obj[key];if(typeof value==="string"&&/^https?:\/\//i.test(value)&&!supplied.includes(value))supplied.push(value);}
  }
- const url=urls[0]||(brand&&!["wallet","gambling","bank","mail","heart","truck","shopping","car","bitcoin","gamepad"].includes(brand)?"https://cdn.simpleicons.org/"+brand:"");
+ const slug=brand;
+ const excluded=["wallet","gambling","bank","mail","heart","truck","shopping","car","bitcoin","gamepad"];
+ const url=supplied[0]||(slug&&!excluded.includes(slug)?"https://cdn.simpleicons.org/"+encodeURIComponent(slug):"");
+ const category=brand||(/casino|bet|gambl|rummy|game|gaming/i.test(identity)?"gamepad":/bank|money|wallet|pay|cash/i.test(identity)?"wallet":/mail|email|outlook|yahoo/i.test(identity)?"mail":/travel|ride|taxi|delivery/i.test(identity)?"car":"app");
  const generic={
- wallet:'<path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H20v16H5.5A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 7h17M15 12h5"/>',
- gambling:'<path d="M12 3 21 8v8l-9 5-9-5V8z"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/>',
- bank:'<path d="m3 9 9-6 9 6M4 10h16M6 10v9m4-9v9m4-9v9m4-9v9M3 21h18"/>',
- mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
- heart:'<path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5z"/>',
- truck:'<path d="M3 6h12v12H3zM15 10h4l3 3v5h-7z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="18.5" cy="19" r="1.5"/>',
- shopping:'<path d="M4 8h16l-1 12H5zM9 8a3 3 0 0 1 6 0"/>',
- car:'<path d="m5 11 2-5h10l2 5 2 2v5h-2m-14 0H3v-5z"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/>',
- bitcoin:'<circle cx="12" cy="12" r="9"/><path d="M10 6v12m4-12v12m-6-9h6a2 2 0 0 1 0 4h-6m0 0h7a2 2 0 0 1 0 4H8"/>',
- gamepad:'<path d="M6 9h12a4 4 0 0 1 3.8 5l-1 3a2 2 0 0 1-3.3.8L15 15H9l-2.5 2.8A2 2 0 0 1 3.2 17l-1-3A4 4 0 0 1 6 9z"/><path d="M7 11v4m-2-2h4m8-1h.01M18 14h.01"/>'
+  wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18M15 14h2"/>',
+  gambling:'<path d="M12 3 21 8v8l-9 5-9-5V8z"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/>',
+  bank:'<path d="m3 9 9-6 9 6M4 10h16M6 10v9m4-9v9m4-9v9m4-9v9M3 21h18"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  heart:'<path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5z"/>',
+  truck:'<path d="M3 6h12v12H3zM15 10h4l3 3v5h-7z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="18.5" cy="19" r="1.5"/>',
+  shopping:'<path d="M4 8h16l-1 12H5zM9 8a3 3 0 0 1 6 0"/>',
+  car:'<path d="m5 11 2-5h10l2 5 2 2v5h-2m-14 0H3v-5z"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/>',
+  bitcoin:'<circle cx="12" cy="12" r="9"/><path d="M10 6v12m4-12v12m-6-9h6a2 2 0 0 1 0 4h-6m0 0h7a2 2 0 0 1 0 4H8"/>',
+  gamepad:'<path d="M6 9h12a4 4 0 0 1 3.8 5l-1 3a2 2 0 0 1-3.3.8L15 15H9l-2.5 2.8A2 2 0 0 1 3.2 17l-1-3A4 4 0 0 1 6 9z"/><path d="M7 11v4m-2-2h4m8-1h.01M18 14h.01"/>',
+  app:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M10 17h4"/>'
  };
- const fallback=generic[brand]||'<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>';
- const svg='<svg class="service-generic-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+fallback+'</svg>';
- return '<span class="service-icon-frame">'+(url?'<img class="service-brand-image" src="'+escapeHtml(url)+'" alt="'+escapeHtml(name)+' icon" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.replaceWith(this.parentElement.querySelector(\'.service-generic-icon\'))">':"")+svg+'</span>';
+ const fallback='<svg class="service-generic-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(generic[category]||generic.app)+'</svg>';
+ const backup=slug&&!excluded.includes(slug)?"https://api.iconify.design/simple-icons:"+encodeURIComponent(slug)+".svg":"";
+ const image=url?'<img class="service-brand-image" src="'+escapeHtml(url)+'" data-backup="'+escapeHtml(backup)+'" alt="'+escapeHtml(name)+' logo" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.backup){this.onerror=null;this.src=this.dataset.backup;this.dataset.backup=\'\';}else{this.onerror=null;this.remove();}">':"";
+ return '<span class="service-icon-frame">'+image+fallback+'</span>';
 }
 function renderCountryQuickPicks(){
  const host=$("countryQuickPicks");if(!host)return;
