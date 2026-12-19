@@ -3284,6 +3284,7 @@ async function loadProviderCountries(){
     if(countryLoading) return;
     if(countries.length){
         renderCountries();
+        renderCountryQuickPicks();
         $("countryOptions").classList.add("collapsed");
         return;
     }
@@ -3775,6 +3776,7 @@ async function loadServices(){
     if(!selectedCountry || servicesLoading) return;
     if(servicesLoaded){
         $("serviceOptions").classList.remove("collapsed");
+        renderServiceQuickPicks();
         renderServices();
         return;
     }
