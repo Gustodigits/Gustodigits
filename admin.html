@@ -1054,9 +1054,7 @@ td{
       Gusto<span>digits</span>
     </div>
 
-    <div class="nav-title">
-      Main
-    </div>
+    <div class="nav-title">MENU</div>
 
     <button
       class="nav-btn active"
@@ -1286,6 +1284,29 @@ td{
       </div>
 
 
+      <!-- SALES OVERVIEW -->
+      <div class="panel" id="salesOverviewPanel" style="margin-bottom:16px">
+        <div class="panel-header" style="align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <div><div class="panel-title">Total sales</div><div style="color:var(--muted);font-size:12px;margin-top:4px">Filter sales by date, status and service.</div></div>
+          <button class="primary-btn" onclick="loadSalesOverview()">Refresh</button>
+        </div>
+        <div class="panel-body">
+          <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));align-items:end">
+            <div class="form-group"><label>Period</label><select id="salesPeriod" onchange="handleSalesPeriodChange()"><option value="today" selected>Today</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="year">This year</option><option value="custom">Custom dates</option></select></div>
+            <div class="form-group hidden" id="salesStartWrap"><label>From</label><input id="salesStartDate" type="date" onchange="loadSalesOverview()"></div>
+            <div class="form-group hidden" id="salesEndWrap"><label>To</label><input id="salesEndDate" type="date" onchange="loadSalesOverview()"></div>
+            <div class="form-group"><label>Status</label><select id="salesStatus" onchange="renderSalesOverview()"><option value="completed" selected>Completed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></div>
+            <div class="form-group"><label>Service</label><select id="salesService" onchange="renderSalesOverview()"><option value="all" selected>All services</option><option value="virtual">Virtual numbers</option></select></div>
+          </div>
+          <div class="stats" style="margin-top:14px">
+            <div class="stat-card"><div class="stat-label">Sales value</div><div class="stat-value" id="salesTotal">₦0</div></div>
+            <div class="stat-card"><div class="stat-label" id="salesCountLabel">Completed orders</div><div class="stat-value" id="salesCount">0</div></div>
+            <div class="stat-card"><div class="stat-label">Average order value</div><div class="stat-value" id="salesAverage">₦0</div></div>
+          </div>
+          <div id="salesOverviewNote" style="color:var(--muted);font-size:12px;margin-top:10px">Loading today's completed sales…</div>
+        </div>
+      </div>
+
       <!-- STATS -->
 
       <div class="stats">
@@ -1407,7 +1428,7 @@ td{
             <input
               id="userSearch"
               class="search"
-              placeholder="Search email or user ID..."
+              placeholder="Search name or email..."
               oninput="filterUsers()"
             >
 
@@ -1429,12 +1450,7 @@ td{
             <thead>
 
               <tr>
-                <th>Email</th>
-                <th>User ID</th>
-                <th>Created</th>
-                <th>Wallet</th>
-                <th>Total Spent</th>
-                <th>Actions</th>
+                <th>Customer name</th><th>Email address</th><th>Account status</th>
               </tr>
 
             </thead>
@@ -1682,6 +1698,8 @@ td{
     <div class="modal-body">
 
       <div class="user-summary">
+        <div class="info-box"><small>Customer name</small><strong id="viewName">-</strong></div>
+        <div class="info-box"><small>Account status</small><strong id="viewStatus">-</strong></div>
 
         <div class="info-box">
 
@@ -1724,11 +1742,8 @@ td{
       </div>
 
 
-      <div
-        class="action-row"
-        style="margin-bottom:18px"
-      >
-
+      <div class="action-row" style="margin-bottom:18px">
+        <button class="small-btn blue-btn" onclick="loginAsCustomer()">Login as customer</button>
         <button
           class="small-btn green-btn"
           onclick="openWalletAction('add')"
@@ -1943,6 +1958,8 @@ let dashboardStats = null;
 
 let currentViewedUser = null;
 let walletAction = null;
+let salesRows = [];
+let salesRequest = 0;
 
 let markupRules = [];
 let providerCountries = [];
@@ -2456,6 +2473,7 @@ async function loadEverything(){
   ]);
 
   updateStats();
+  void loadSalesOverview();
 }
 
 async function loadDashboardStats(){
@@ -2569,6 +2587,14 @@ async function loadUsers(){
 }
 
 
+function userDisplayName(user){
+  const meta=user?.raw_user_meta_data||user?.user_metadata||{};
+  return user?.full_name||user?.name||user?.display_name||meta.full_name||meta.name||meta.display_name||[user?.first_name,user?.last_name].filter(Boolean).join(" ")||"Name not provided";
+}
+function userAccountStatus(user){
+  if(user?.is_verified===true||user?.email_confirmed_at||user?.confirmed_at||user?.email_verified===true)return "Verified";
+  return "Unverified";
+}
 function renderUsers(list){
 
   const body =
@@ -2593,79 +2619,12 @@ function renderUsers(list){
     return;
   }
 
-  body.innerHTML =
-    list.map(user=>`
-
-      <tr>
-
-        <td>
-          <strong>
-            ${escapeHtml(
-              user.email || "-"
-            )}
-          </strong>
-        </td>
-
-        <td>
-          <small>
-            ${escapeHtml(
-              user.user_id || "-"
-            )}
-          </small>
-        </td>
-
-        <td>
-          ${formatDate(
-            user.created_at
-          )}
-        </td>
-
-        <td>
-          <strong>
-            ${formatMoney(
-              user.wallet_balance
-            )}
-          </strong>
-        </td>
-
-        <td>
-          ${formatMoney(
-            user.total_spent
-          )}
-        </td>
-
-        <td>
-
-          <div class="action-row">
-
-            <button
-              class="small-btn blue-btn"
-              onclick="viewUser('${escapeJs(user.user_id)}')"
-            >
-              View User
-            </button>
-
-            <button
-              class="small-btn green-btn"
-              onclick="quickWallet('${escapeJs(user.user_id)}','${escapeJs(user.email || "")}','add')"
-            >
-              + Add
-            </button>
-
-            <button
-              class="small-btn orange-btn"
-              onclick="quickWallet('${escapeJs(user.user_id)}','${escapeJs(user.email || "")}','deduct')"
-            >
-              − Deduct
-            </button>
-
-          </div>
-
-        </td>
-
-      </tr>
-
-    `).join("");
+  body.innerHTML=list.map(user=>`
+    <tr onclick="viewUser('${escapeJs(user.user_id)}')" style="cursor:pointer">
+      <td><strong>${escapeHtml(userDisplayName(user))}</strong></td>
+      <td>${escapeHtml(user.email||"-")}</td>
+      <td><span class="badge ${userAccountStatus(user)==="Verified"?"green":"orange"}">${userAccountStatus(user)}</span></td>
+    </tr>`).join("");
 }
 
 
@@ -2691,11 +2650,7 @@ function filterUsers(){
 
       ||
 
-      String(
-        user.user_id || ""
-      )
-        .toLowerCase()
-        .includes(query)
+      userDisplayName(user).toLowerCase().includes(query)
 
     );
 
@@ -3153,11 +3108,9 @@ async function viewUser(
   currentViewedUser =
     user;
 
-  document.getElementById(
-    "userModalTitle"
-  ).textContent =
-    user.email ||
-    "User";
+  document.getElementById("userModalTitle").textContent=userDisplayName(user);
+  document.getElementById("viewName").textContent=userDisplayName(user);
+  document.getElementById("viewStatus").textContent=userAccountStatus(user);
 
   document.getElementById(
     "viewEmail"
@@ -4192,6 +4145,25 @@ async function loadSmsServers(){let country_id=document.getElementById("smsServe
 function renderSmsServers(){let b=document.getElementById("smsServersBody");if(!b)return;if(!smsServers.length){b.innerHTML='<tr><td colspan="6" class="empty">No live servers with price and stock were returned for this country/service.</td></tr>';return}let c=document.getElementById("smsServerCountry").value,svc=document.getElementById("smsServerService").value;b.innerHTML=smsServers.map(x=>{let id=String(x.server_id??x.id??x.server??""),r=smsServerSettings.find(z=>String(z.country_id)===c&&String(z.service_code)===svc&&String(z.server_id)===id),active=r?r.is_active!==false:true,name=x.server_name??x.name??x.server_label??x.label??("Server "+id),cost=x.provider_cost_usd??x.cost_usd??x.cost??x.price??x.provider_cost,stock=x.stock??x.count??0,tier=r?.admin_tier??x.admin_tier??"";let costText=cost==null?"Price unavailable":"$"+Number(cost).toFixed(4)+" USD";return `<tr><td>${escapeHtml(name)}<small style="display:block;color:#94a3b8">Stock: ${escapeHtml(stock)} ${x.live===false?"(not currently live)":""}</small></td><td>${escapeHtml(id)}</td><td>${escapeHtml(costText)}</td><td><select id="tier_${escapeHtml(id)}"><option value="">Unassigned</option><option value="cheap" ${tier==="cheap"?"selected":""}>Cheapest</option><option value="balanced" ${tier==="balanced"?"selected":""}>Balanced</option><option value="premium" ${tier==="premium"?"selected":""}>Premium</option><option value="gold" ${tier==="gold"?"selected":""}>Gold</option><option value="silver" ${tier==="silver"?"selected":""}>Silver</option><option value="bronze" ${tier==="bronze"?"selected":""}>Bronze</option><option value="standard" ${tier==="standard"?"selected":""}>Standard</option></select></td><td>${active?'<span class="badge green">Enabled</span>':'<span class="badge red">Disabled</span>'}</td><td><button class="small-btn ${active?"red-btn":"green-btn"}" onclick="saveSmsServerSetting('${escapeJs(c)}','${escapeJs(svc)}','${escapeJs(id)}','${escapeJs(name)}',${!active})">${active?"Disable":"Enable"}</button> <button class="small-btn blue-btn" onclick="saveSmsServerSetting('${escapeJs(c)}','${escapeJs(svc)}','${escapeJs(id)}','${escapeJs(name)}',${active},document.getElementById('tier_${escapeJs(id)}').value)">Save tier</button></td></tr>`}).join("")}
 async function saveSmsServerSetting(country_id,service_code,server_id,server_name,is_active,admin_tier){if(admin_tier===undefined){const el=document.getElementById("tier_"+server_id);admin_tier=el?el.value:null}try{await smsbowerAdminRequest({action:"save_server_setting",country_id,service_code,server_id,server_name,is_active,admin_tier:admin_tier||null});let d=await smsbowerAdminRequest({action:"list_server_settings"});smsServerSettings=smsRows(d,"settings");renderSmsServers();showToast("Server setting saved.")}catch(e){showToast(e.message,"error")}}
 async function saveSmsDisplaySettings(){let country_id=document.getElementById("smsServerCountry").value,service_code=document.getElementById("smsServerService").value,max_servers=Number(document.getElementById("smsMaxServers").value),preferred_tier=document.getElementById("smsPreferredTier").value||null;if(!country_id||!service_code)return showToast("Choose country and service first.","error");if(!Number.isInteger(max_servers)||max_servers<1||max_servers>100)return showToast("Maximum servers must be 1–100.","error");try{await smsbowerAdminRequest({action:"save_display_setting",country_id,service_code,max_servers,preferred_tier});await loadSmsSettings();showToast("Display settings saved.")}catch(e){showToast(e.message,"error")}}
+/* SALES OVERVIEW */
+function salesDateRange(){
+ const now=new Date(),p=document.getElementById("salesPeriod")?.value||"today";let start=new Date(now),end=new Date(now);start.setHours(0,0,0,0);end.setHours(0,0,0,0);
+ if(p==="week")start.setDate(start.getDate()-6);else if(p==="month")start.setDate(start.getDate()-29);else if(p==="year")start=new Date(now.getFullYear(),0,1);else if(p==="custom"){const a=salesStartDate.value,b=salesEndDate.value;if(!a||!b)return null;start=new Date(a+"T00:00:00");end=new Date(b+"T00:00:00");if(Number.isNaN(start.getTime())||Number.isNaN(end.getTime())||start>end)return null;}end.setDate(end.getDate()+1);return {start,end};
+}
+function handleSalesPeriodChange(){const c=salesPeriod.value==="custom";salesStartWrap.classList.toggle("hidden",!c);salesEndWrap.classList.toggle("hidden",!c);if(c){const d=new Date().toISOString().slice(0,10);if(!salesStartDate.value)salesStartDate.value=d;if(!salesEndDate.value)salesEndDate.value=d;}loadSalesOverview();}
+async function loadSalesOverview(){
+ const n=++salesRequest,r=salesDateRange(),note=document.getElementById("salesOverviewNote");if(!r){note.textContent="Choose a valid date range.";return;}note.textContent="Loading selected sales…";
+ try{const rows=[];let from=0,size=1000;while(true){const {data,error}=await supabaseClient.from("virtual_number_orders").select("created_at,status,customer_price_ngn,price,service_name,service,service_code").gte("created_at",r.start.toISOString()).lt("created_at",r.end.toISOString()).order("created_at",{ascending:false}).range(from,from+size-1);if(error)throw error;const batch=data||[];rows.push(...batch);if(batch.length<size)break;from+=size;if(from>=50000)break;}if(n!==salesRequest)return;salesRows=rows;renderSalesOverview();note.textContent=rows.length>=50000?"Showing up to 50,000 orders; narrow the dates for complete results.":"Based on "+rows.length.toLocaleString("en-NG")+" virtual-number orders in this period.";
+ }catch(e){if(n!==salesRequest)return;note.textContent="Unable to load sales: "+e.message;showToast("Unable to load sales overview.","error");}
+}
+function renderSalesOverview(){
+ const st=salesStatus.value,service=salesService.value,aliases={completed:["completed","success","successful","received"],failed:["failed","failure","error"],cancelled:["cancelled","canceled","refunded"]};
+ const rows=salesRows.filter(x=>(aliases[st]||[st]).includes(String(x.status||"").toLowerCase().replace(/[_ ]/g,"-"))&&(service==="all"||!!(x.service_name||x.service||x.service_code)));
+ const total=rows.reduce((v,x)=>v+Number(x.customer_price_ngn??x.price??0),0);
+ salesTotal.textContent=formatMoney(total);salesCount.textContent=rows.length.toLocaleString("en-NG");salesAverage.textContent=formatMoney(rows.length?total/rows.length:0);salesCountLabel.textContent=({completed:"Completed orders",failed:"Failed orders",cancelled:"Cancelled orders"})[st]||"Orders";
+}
+function loginAsCustomer(){showToast("Customer login requires secure server-side impersonation support. No account has been switched.","error");}
+
 /* =========================================================
    STATS
 ========================================================= */
