@@ -1769,11 +1769,42 @@ body.selection-open .selector-list.collapsed{display:none}
 .provider-orders-panel .purchase-card:last-child{margin-bottom:0}
 .provider-orders-panel .purchase-actions{display:flex;flex-wrap:wrap;gap:8px}
 .provider-orders-panel .purchase-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border-radius:9px;background:#eef4ff;color:#215eb9;font-size:11px;font-weight:800}
+
+/* Reliable provider country and service icon presentation */
+.country-flag-image{width:34px;height:25px;object-fit:contain;display:block;border-radius:2px}
+.country-flag-fallback{display:grid;place-items:center;width:34px;height:25px;font-size:20px}
+.service-icon-frame{position:relative;width:38px;height:38px;border-radius:12px;background:#f2f5fa;display:grid;place-items:center;flex:0 0 38px;color:#42648d}
+.service-brand-image{width:25px;height:25px;object-fit:contain;display:block;position:relative;z-index:2}
+.service-generic-icon{width:24px;height:24px;position:absolute;inset:7px;color:#59708e}
+.selection-label-with-info{display:flex;align-items:center;gap:10px}
+.selection-label-with-info strong{margin-right:auto}
+.notice-info-btn{width:28px;height:28px;flex:0 0 28px;border:1px solid #bfd3ed;border-radius:50%;background:#edf5ff;color:#2168c7;font-weight:800;font-size:16px;line-height:1;cursor:pointer}
+.provider-notice-overlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,25,45,.55);padding:20px;align-items:center;justify-content:center}
+.provider-notice-overlay.show{display:flex}
+.provider-notice-modal{position:relative;width:min(100%,460px);max-height:85vh;overflow:auto;background:#fff;border-radius:20px;padding:23px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.2);color:#26364b}
+.provider-notice-modal h3{font-size:19px;margin:0 34px 14px 0}
+.provider-notice-modal p,.provider-notice-modal li{font-size:13px;line-height:1.65;color:#64748b}
+.provider-notice-modal ol{padding-left:19px;margin:0 0 15px}
+.provider-notice-modal li{padding-left:3px;margin:5px 0}
+.provider-notice-divider{height:1px;background:#e8edf4;margin:14px 0}
+.provider-notice-close{position:absolute;right:13px;top:10px;border:0;background:#f1f5f9;border-radius:50%;width:32px;height:32px;font-size:23px;color:#42536a}
+.provider-notice-done{width:100%;border:0;border-radius:12px;background:#2167e8;color:#fff;padding:13px;font-weight:800;margin-top:10px}
 </style>
 </head>
 
 <body>
 
+<div class="provider-notice-overlay" id="providerNoticeOverlay" onclick="if(event.target===this)closeProviderNotice()">
+ <div class="provider-notice-modal" role="dialog" aria-modal="true" aria-labelledby="providerNoticeTitle">
+  <button type="button" class="provider-notice-close" onclick="closeProviderNotice()" aria-label="Close">×</button>
+  <h3 id="providerNoticeTitle">How it works & Important Notice</h3>
+  <ol><li>Choose your preferred country from the suggestions or search the full country list.</li><li>Choose a service from the popular suggestions or search all available services.</li><li>Select an available server and purchase your virtual number.</li><li>Keep this page open to receive your verification code. You can cancel eligible pending orders or view your full order history.</li></ol>
+  <div class="provider-notice-divider"></div>
+  <strong>Important Notice</strong>
+  <p>Ensure your VPN matches the country of the number you purchase, especially for WhatsApp verification. Virtual numbers do not guarantee successful verification or SMS delivery, as third-party apps may reject or restrict them. GustoDigits is not responsible for verification failures or issues caused by external platforms.</p>
+  <button type="button" class="provider-notice-done" onclick="closeProviderNotice()">Got it</button>
+ </div>
+</div>
 <div class="app">
 
 <header class="header">
@@ -1977,9 +2008,10 @@ body.selection-open .selector-list.collapsed{display:none}
                 <div class="back-row hidden">
                     <button class="back-btn" type="button" id="backToProviderCards">← Back</button>
                 </div>
-                <div class="selection-label">
+                <div class="selection-label selection-label-with-info">
                     <strong>Select Country</strong>
                     <span id="allCountryCount">Search and select</span>
+                    <button type="button" class="notice-info-btn" onclick="openProviderNotice()" aria-label="How it works and important notice" title="How it works">i</button>
                 </div>
                 <div class="quick-picks-label">POPULAR COUNTRIES</div>
                 <div class="quick-picks country-showcase" id="countryQuickPicks" aria-label="Popular countries"></div>
@@ -2015,16 +2047,10 @@ body.selection-open .selector-list.collapsed{display:none}
 
             </div>
 
-            <div class="selection-label">
-
-                <strong>
-                    Service
-                </strong>
-
-                <span id="serviceCount">
-                    Select service
-                </span>
-
+            <div class="selection-label selection-label-with-info">
+                <strong>Service</strong>
+                <span id="serviceCount">Select service</span>
+                <button type="button" class="notice-info-btn" onclick="openProviderNotice()" aria-label="How it works and important notice" title="How it works">i</button>
             </div>
 
             <div id="selectedCountryContext" class="selected-context" aria-live="polite"></div>
@@ -2915,6 +2941,10 @@ function hideLoading(){
 }
 
 
+function openProviderNotice(){const el=$("providerNoticeOverlay");if(el)el.classList.add("show");}
+function closeProviderNotice(){const el=$("providerNoticeOverlay");if(el)el.classList.remove("show");}
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeProviderNotice();});
+
 /* =========================================================
 ALERT
 ========================================================= */
@@ -3292,7 +3322,7 @@ async function loadCountries(){
 
 async function chooseProvider(provider){
     document.body.classList.add("selection-open");
-    $("allCountryImportantNotice").classList.remove("hidden");
+    $("allCountryImportantNotice").classList.add("hidden");
     $("countryQuickPicks").classList.remove("hidden");
     $("serviceQuickPicks").classList.add("hidden");
     $("providerOrdersPanel").classList.remove("hidden");
@@ -3520,20 +3550,52 @@ function countryISO(country){
  return "";
 }
 function countryFlag(country){
- const iso=countryISO(country);
- if(!iso)return '<span class="country-flag-fallback" aria-label="Country flag unavailable">◎</span>';
- return '<img class="country-flag-image" src="https://flagcdn.com/w40/'+iso+'.png" srcset="https://flagcdn.com/w80/'+iso+'.png 2x" alt="'+escapeHtml(countryName(country))+' flag" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;country-flag-fallback&quot;>◎</span>\'">';
+ const raw=country?.raw&&typeof country.raw==="object"?country.raw:country||{};
+ const clean=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\b(virtual|number|numbers|sim|sms|available|country)\b/g," ").replace(/\s+/g," ").trim();
+ const name=clean(countryName(country));
+ const aliases={
+ "united states":"us","united states of america":"us","usa":"us","america":"us",
+ "united kingdom":"gb","great britain":"gb","britain":"gb","england":"gb","scotland":"gb","wales":"gb","northern ireland":"gb",
+ "nigeria":"ng","germany":"de","canada":"ca","france":"fr","india":"in","netherlands":"nl","spain":"es","italy":"it","australia":"au","poland":"pl","sweden":"se","brazil":"br","turkey":"tr","turkiye":"tr","indonesia":"id","ghana":"gh","south africa":"za","kenya":"ke","japan":"jp","ireland":"ie","portugal":"pt","switzerland":"ch","belgium":"be","austria":"at","mexico":"mx","argentina":"ar","egypt":"eg","united arab emirates":"ae","uae":"ae","saudi arabia":"sa","singapore":"sg","malaysia":"my","philippines":"ph","pakistan":"pk","bangladesh":"bd","ukraine":"ua","romania":"ro","greece":"gr","norway":"no","denmark":"dk","finland":"fi","new zealand":"nz","hong kong":"hk","south korea":"kr","korea":"kr","vietnam":"vn","thailand":"th","israel":"il","russia":"ru","china":"cn","jordan":"jo","qatar":"qa","kuwait":"kw","morocco":"ma","tunisia":"tn","algeria":"dz","ethiopia":"et","tanzania":"tz","uganda":"ug","cameroon":"cm","senegal":"sn","ivory coast":"ci","cote divoire":"ci","cote d ivoire":"ci","nepal":"np","sri lanka":"lk","taiwan":"tw","czech republic":"cz","czechia":"cz","hungary":"hu","bulgaria":"bg","croatia":"hr","serbia":"rs","slovakia":"sk","slovenia":"si","lithuania":"lt","latvia":"lv","estonia":"ee","chile":"cl","colombia":"co","peru":"pe","venezuela":"ve","uruguay":"uy","ecuador":"ec","puerto rico":"pr",
+ "cambodia":"kh","kingdom of cambodia":"kh","laos":"la","lao peoples democratic republic":"la","lao peoples":"la","haiti":"ht","gambia":"gm","the gambia":"gm","ireland":"ie","ivory coast":"ci","cote divoire ivory coast":"ci","myanmar":"mm","burma":"mm","afghanistan":"af","albania":"al","andorra":"ad","angola":"ao","armenia":"am","azerbaijan":"az","bahrain":"bh","belarus":"by","benin":"bj","bhutan":"bt","bolivia":"bo","bosnia and herzegovina":"ba","botswana":"bw","brunei":"bn","burkina faso":"bf","burundi":"bi","cape verde":"cv","central african republic":"cf","chad":"td","comoros":"km","congo":"cg","democratic republic of the congo":"cd","djibouti":"dj","dominica":"dm","dominican republic":"do","equatorial guinea":"gq","eritrea":"er","eswatini":"sz","fiji":"fj","gabon":"ga","georgia":"ge","grenada":"gd","guatemala":"gt","guinea":"gn","guinea bissau":"gw","guyana":"gy","honduras":"hn","iceland":"is","iraq":"iq","jamaica":"jm","kazakhstan":"kz","kiribati":"ki","kosovo":"xk","kyrgyzstan":"kg","lebanon":"lb","lesotho":"ls","liberia":"lr","libya":"ly","liechtenstein":"li","luxembourg":"lu","madagascar":"mg","malawi":"mw","maldives":"mv","mali":"ml","malta":"mt","marshall islands":"mh","mauritania":"mr","mauritius":"mu","micronesia":"fm","moldova":"md","monaco":"mc","mongolia":"mn","montenegro":"me","mozambique":"mz","namibia":"na","nicaragua":"ni","niger":"ne","north korea":"kp","north macedonia":"mk","oman":"om","palau":"pw","palestine":"ps","panama":"pa","papua new guinea":"pg","paraguay":"py","rwanda":"rw","saint kitts and nevis":"kn","saint lucia":"lc","saint vincent and the grenadines":"vc","samoa":"ws","san marino":"sm","sao tome and principe":"st","seychelles":"sc","sierra leone":"sl","solomon islands":"sb","somalia":"so","south sudan":"ss","sudan":"sd","suriname":"sr","syria":"sy","tajikistan":"tj","timor leste":"tl","togo":"tg","tonga":"to","trinidad and tobago":"tt","turkmenistan":"tm","tuvalu":"tv","uzbekistan":"uz","vanuatu":"vu","vatican city":"va","yemen":"ye","zambia":"zm","zimbabwe":"zw"
+ };
+ const isoFields=["iso2","iso_2","alpha2","alpha_2","country_iso2","country_iso","country_code","countryCode","code","country_key","countryKey","id","country_id","countryId"];
+ let iso="";
+ for(const key of isoFields){const v=String(raw[key]??country?.[key]??"").trim().toLowerCase();if(/^[a-z]{2}$/.test(v)){iso=v;break;}if(/^[a-z]{3}$/.test(v)){const three={usa:"us",gbr:"gb",deu:"de",can:"ca",nga:"ng",fra:"fr",ind:"in",nld:"nl",esp:"es",ita:"it",aus:"au",pol:"pl",swe:"se",bra:"br",tur:"tr",idn:"id",gha:"gh",zaf:"za",ken:"ke",jpn:"jp",irl:"ie",prt:"pt",che:"ch",bel:"be",aut:"at",mex:"mx",arg:"ar",egy:"eg",are:"ae",sau:"sa",sgp:"sg",mys:"my",phl:"ph",pak:"pk",bgd:"bd",ukr:"ua",rou:"ro",grc:"gr",nor:"no",dnk:"dk",fin:"fi",nzl:"nz",hkg:"hk",kor:"kr",vnm:"vn",tha:"th",isr:"il",rus:"ru",chn:"cn",qat:"qa",kwt:"kw",mar:"ma",tun:"tn",dza:"dz",eth:"et",tza:"tz",uga:"ug",cmr:"cm",sen:"sn",civ:"ci",npl:"np",lka:"lk",twn:"tw",cze:"cz",hun:"hu",bgr:"bg",hrv:"hr",srb:"rs",svk:"sk",svn:"si",ltu:"lt",lva:"lv",est:"ee",chl:"cl",col:"co",per:"pe",ven:"ve",ury:"uy",ecu:"ec",pri:"pr",khm:"kh",lao:"la",hti:"ht",gmb:"gm"};if(three[v]){iso=three[v];break;}}}
+ if(!iso){iso=aliases[name]||Object.entries(aliases).find(([label])=>name.includes(label))?.[1]||"";}
+ if(!iso)return '<span class="country-flag-fallback" title="Flag unavailable">🌐</span>';
+ return '<img class="country-flag-image" src="https://flagcdn.com/w80/'+iso+'.png" alt="'+escapeHtml(countryName(country))+' flag" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'https://flagcdn.com/48x36/'+iso+'.png\'">';
 }
 function serviceIcon(service){
  const raw=service?.raw&&typeof service.raw==="object"?service.raw:service||{};
  const name=String(serviceName(service)||serviceCode(service)||"Service").trim();
- const candidates=[raw.icon_url,raw.iconUrl,raw.logo_url,raw.logoUrl,raw.image_url,raw.imageUrl,raw.icon,raw.logo,service?.icon_url,service?.logo_url].map(v=>String(v||"").trim()).filter(v=>/^https?:\/\//i.test(v));
- const slug=name.toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g,"").slice(0,40);
- const brandAliases={"openai":"openai","chatgpt":"openai","discord":"discord","whatsapp":"whatsapp","telegram":"telegram","facebook":"facebook","instagram":"instagram","tiktok":"tiktok","snapchat":"snapchat","google":"google","gmail":"gmail","youtube":"youtube","x":"x","twitter":"x","microsoft":"microsoft","outlook":"microsoftoutlook","apple":"apple","icloud":"icloud","spotify":"spotify","reddit":"reddit","linkedin":"linkedin","uber":"uber","airbnb":"airbnb","netflix":"netflix","amazon":"amazon","steam":"steam","paypal":"paypal","twitch":"twitch","roblox":"roblox","wechat":"wechat","line":"line","viber":"viber","signal":"signal","yahoo":"yahoo","yandex":"yandex","tinder":"tinder","pinterest":"pinterest","tumblr":"tumblr","quora":"quora","capcut":"capcut","canva":"canva","binance":"binance","bybit":"bybit","opensea":"opensea","midjourney":"midjourney","claude":"claude","anthropic":"anthropic","perplexity":"perplexity","gemini":"googlegemini"};
- const key=Object.keys(brandAliases).find(k=>name.toLowerCase().includes(k))||slug;
- const iconUrl=candidates[0]||("https://cdn.simpleicons.org/"+(brandAliases[key]||key));
- const initials=(name.replace(/[^a-z0-9 ]/gi," ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("")||"•").toUpperCase();
- return '<span class="service-icon-frame"><img class="service-brand-image" src="'+escapeHtml(iconUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><span class="service-icon-fallback" style="display:none">'+escapeHtml(initials)+'</span></span>';
+ const norm=name.toLowerCase().replace(/[^a-z0-9]/g,"");
+ const aliases={
+ whatsapp:"whatsapp",telegram:"telegram",facebook:"facebook",instagram:"instagram",tiktok:"tiktok",snapchat:"snapchat",openai:"openai",chatgpt:"openai",discord:"discord",googlevoice:"googlevoice",googlevoip:"googlevoice",google:"google",gmail:"gmail",youtube:"youtube",twitter:"x",x:"x",microsoft:"microsoft",outlook:"microsoftoutlook",apple:"apple",icloud:"icloud",spotify:"spotify",reddit:"reddit",linkedin:"linkedin",uber:"uber",airbnb:"airbnb",netflix:"netflix",amazon:"amazon",steam:"steam",paypal:"paypal",twitch:"twitch",roblox:"roblox",wechat:"wechat",line:"line",viber:"viber",signal:"signal",yahoo:"yahoo",yandex:"yandex",tinder:"tinder",pinterest:"pinterest",tumblr:"tumblr",quora:"quora",capcut:"capcut",canva:"canva",binance:"binance",bybit:"bybit",midjourney:"midjourney",claude:"claude",anthropic:"anthropic",perplexity:"perplexity",gemini:"googlegemini",ewallet:"wallet",casino:"gambling",bet:"gambling",gambling:"gambling",bank:"bank",banking:"bank",email:"mail",mail:"mail",dating:"heart",delivery:"truck",shopping:"shopping",rideshare:"car",taxi:"car",crypto:"bitcoin",exchange:"bitcoin",gaming:"gamepad",game:"gamepad"
+ };
+ const key=Object.keys(aliases).sort((a,b)=>b.length-a.length).find(k=>norm.includes(k));
+ const brand=key?aliases[key]:(/^[a-z0-9]+$/.test(norm)?norm:"");
+ const urls=[];
+ for(const obj of [raw,raw.data,raw.service,service]){
+  if(!obj||typeof obj!=="object")continue;
+  for(const k of ["icon_url","iconUrl","logo_url","logoUrl","image_url","imageUrl","icon","logo","image","avatar","service_icon","serviceIcon","service_logo","serviceLogo"]){const v=obj[k];if(typeof v==="string"&&/^https?:\/\//i.test(v))urls.push(v);}
+ }
+ const url=urls[0]||(brand&&!["wallet","gambling","bank","mail","heart","truck","shopping","car","bitcoin","gamepad"].includes(brand)?"https://cdn.simpleicons.org/"+brand:"");
+ const generic={
+ wallet:'<path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H20v16H5.5A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 7h17M15 12h5"/>',
+ gambling:'<path d="M12 3 21 8v8l-9 5-9-5V8z"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/>',
+ bank:'<path d="m3 9 9-6 9 6M4 10h16M6 10v9m4-9v9m4-9v9m4-9v9M3 21h18"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ heart:'<path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5z"/>',
+ truck:'<path d="M3 6h12v12H3zM15 10h4l3 3v5h-7z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="18.5" cy="19" r="1.5"/>',
+ shopping:'<path d="M4 8h16l-1 12H5zM9 8a3 3 0 0 1 6 0"/>',
+ car:'<path d="m5 11 2-5h10l2 5 2 2v5h-2m-14 0H3v-5z"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/>',
+ bitcoin:'<circle cx="12" cy="12" r="9"/><path d="M10 6v12m4-12v12m-6-9h6a2 2 0 0 1 0 4h-6m0 0h7a2 2 0 0 1 0 4H8"/>',
+ gamepad:'<path d="M6 9h12a4 4 0 0 1 3.8 5l-1 3a2 2 0 0 1-3.3.8L15 15H9l-2.5 2.8A2 2 0 0 1 3.2 17l-1-3A4 4 0 0 1 6 9z"/><path d="M7 11v4m-2-2h4m8-1h.01M18 14h.01"/>'
+ };
+ const fallback=generic[brand]||'<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>';
+ const svg='<svg class="service-generic-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+fallback+'</svg>';
+ return '<span class="service-icon-frame">'+(url?'<img class="service-brand-image" src="'+escapeHtml(url)+'" alt="'+escapeHtml(name)+' icon" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.replaceWith(this.parentElement.querySelector(\'.service-generic-icon\'))">':"")+svg+'</span>';
 }
 function renderCountryQuickPicks(){
  const host=$("countryQuickPicks");if(!host)return;
