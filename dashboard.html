@@ -1802,6 +1802,10 @@ body.selection-open .selector-list.collapsed{display:none}
 .quick-pick-icon .country-flag-image{width:34px;height:25px;object-fit:contain}
 .quick-pick-name{white-space:normal;overflow:visible;text-overflow:clip;text-align:center;line-height:1.2;min-height:22px;display:flex;align-items:center;justify-content:center}
 
+
+.how-it-works-hint{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:8px 11px;border:1px solid #dce8f4;border-radius:11px;background:#f7fbff;color:#53677d;font-size:11px;font-weight:750}
+.how-it-works-hint .notice-info-btn{width:25px;height:25px;flex:0 0 25px;font-size:15px}
+
 </style>
 </head>
 
@@ -2024,8 +2028,8 @@ body.selection-open .selector-list.collapsed{display:none}
                 <div class="selection-label selection-label-with-info">
                     <strong>Select Country</strong>
                     <span id="allCountryCount">Search and select</span>
-                    <button type="button" class="notice-info-btn" onclick="openProviderNotice()" aria-label="How it works and important notice" title="How it works">i</button>
                 </div>
+                <div class="how-it-works-hint"><span>How it works</span><button type="button" class="notice-info-btn" onclick="openProviderNotice()" aria-label="Open how it works and important notice" title="How it works">i</button></div>
                 <div class="quick-picks-label">POPULAR COUNTRIES</div>
                 <div class="quick-picks country-showcase" id="countryQuickPicks" aria-label="Popular countries"></div>
                 <div class="search-box">
@@ -2063,8 +2067,8 @@ body.selection-open .selector-list.collapsed{display:none}
             <div class="selection-label selection-label-with-info">
                 <strong>Service</strong>
                 <span id="serviceCount">Select service</span>
-                <button type="button" class="notice-info-btn" onclick="openProviderNotice()" aria-label="How it works and important notice" title="How it works">i</button>
             </div>
+            <div class="how-it-works-hint"><span>How it works</span><button type="button" class="notice-info-btn" onclick="openProviderNotice()" aria-label="Open how it works and important notice" title="How it works">i</button></div>
 
             <div id="selectedCountryContext" class="selected-context" aria-live="polite"></div>
             <div class="quick-picks-label">POPULAR SERVICES</div>
