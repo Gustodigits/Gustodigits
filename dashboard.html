@@ -1689,6 +1689,59 @@ body:not(.selection-open) #providerFallback{display:none}
 body>button[aria-label="Contact Support"]{display:none}
 @media(max-width:390px){.main{padding:8px 12px 24px}.header-inner{padding:10px 13px}.brand-mark{width:47px;height:47px}.shortcut-grid{gap:7px}.shortcut-tile{min-height:112px;font-size:10px}.wallet-card{padding:19px}.wallet-balance{font-size:29px}.provider-choice-grid{padding:0 14px 14px}.flow-header{padding:19px 16px 13px}.popular-section{padding:10px 15px 17px}.country-showcase .quick-pick{min-width:68px}.section-title{font-size:19px}}
 
+
+/* Compact dashboard and separate number-selection experience */
+.app{max-width:600px;padding-bottom:82px}.header-inner{height:66px;padding:8px 16px}
+.brand-mark{width:43px;height:43px;border-radius:13px;font-size:24px}.brand-name{font-size:17px}.brand-sub{font-size:8px}
+.menu-btn,.icon-btn{width:44px;height:44px;border-radius:13px}.main{padding:7px 14px 18px}
+.welcome-panel{padding:14px 16px;border-radius:19px;margin-bottom:12px}.welcome-small{font-size:12px;margin-bottom:9px}
+.welcome h1{font-size:22px}.welcome-copy p{font-size:11px;margin-top:8px}
+.wallet-card{padding:15px 17px;border-radius:19px;margin-bottom:16px}.wallet-label{font-size:11px}
+.wallet-heading-icon{width:24px;height:24px}.wallet-balance-row{margin-top:14px}.wallet-balance{font-size:26px}
+.wallet-divider{margin:16px 0 13px}.fund-btn,.wallet-transactions{min-height:55px;border-radius:13px;font-size:12px;gap:4px}
+.fund-btn svg,.wallet-transactions svg{width:19px;height:19px}.shortcut-section{margin-bottom:13px}
+.shortcut-heading{margin-bottom:8px}.shortcut-heading h2{font-size:18px}.shortcut-grid{gap:8px}
+.shortcut-tile{min-height:94px;padding:7px 3px;border-radius:15px;gap:7px;font-size:10px}
+.shortcut-icon{width:43px;height:43px;border-radius:13px}.shortcut-icon svg{width:22px;height:22px}
+.flow-card{border-radius:19px;margin-bottom:14px}.flow-header{padding:15px 16px 10px}
+.flow-title{font-size:19px}.flow-subtitle{font-size:11px;margin-top:5px}
+.provider-choice-grid{gap:9px;padding:0 14px 14px}
+.provider-choice-card{min-height:72px;padding:9px 11px;border-radius:16px;gap:10px}
+.provider-card-icon{width:44px;height:44px;flex-basis:44px;border-radius:12px}
+.provider-card-icon svg{width:22px;height:22px}.provider-card-copy strong{font-size:14px}.provider-card-copy small{font-size:10px}
+.provider-select{font-size:10px;padding:6px 10px}
+.section{margin-top:14px}.section-title{font-size:18px}
+.bottom-nav{height:66px;width:min(600px,100%);padding:5px 8px max(6px,env(safe-area-inset-bottom))}
+.nav-item{font-size:9px;gap:3px}.nav-icon{width:20px;height:20px}.nav-icon svg{width:19px;height:19px}
+.quick-picks-label{font-size:10px;font-weight:800;color:#7d899a;letter-spacing:.35px;margin:4px 0 9px}
+.country-showcase,.service-showcase{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px}
+.country-showcase::-webkit-scrollbar,.service-showcase::-webkit-scrollbar{display:none}
+.country-showcase .quick-pick{min-width:65px;max-width:none;min-height:80px;padding:8px 5px;border:0;border-radius:13px;background:#f4f7fc;box-shadow:none;gap:7px}
+.country-showcase .quick-pick-icon{font-size:22px}.country-showcase .quick-pick-name{font-size:10px;color:#344154}
+.service-showcase .quick-pick{min-width:auto;max-width:none;min-height:42px;flex-direction:row;padding:7px 10px;border:0;border-radius:12px;background:#f4f7fc;box-shadow:none;gap:7px}
+.service-showcase .quick-pick-icon{width:22px;height:22px;display:grid;place-items:center;font-size:0}
+.service-showcase .quick-pick-name{font-size:11px;color:#39475b}.step-panel{padding:14px 15px}
+.selection-label{margin-bottom:10px}.search-box{margin:9px 0 11px}
+body.selection-open{background:#f4f7fc}
+body.selection-open .header,body.selection-open .welcome-panel,body.selection-open .wallet-card,body.selection-open .shortcut-section,body.selection-open .section,body.selection-open .bottom-nav{display:none!important}
+body.selection-open .main{padding:12px;max-width:600px;margin:0 auto}
+body.selection-open .flow-card{display:block!important;min-height:calc(100vh - 24px);border-radius:21px}
+body.selection-open .flow-header{padding:17px 16px 11px}
+body.selection-open .provider-choice-grid{display:none}
+body.selection-open #allCountryImportantNotice{display:block;margin:0 15px 12px}
+body.selection-open .stepper{display:none!important}
+body.selection-open .step-panel{display:block;padding:15px}
+body.selection-open .step-panel.hidden{display:none!important}
+body.selection-open #providerFallback{display:block;margin:10px 15px}
+body.selection-open #backToProviderCards{display:inline-flex}
+body.selection-open .back-row.hidden{display:block!important}
+body.selection-open .selector-list{max-height:55vh;overflow:auto}
+body.selection-open .selector-list.collapsed{display:none}
+@media(max-width:390px){.app{padding-bottom:76px}.main{padding:6px 11px 16px}
+.welcome-panel{padding:12px 14px;border-radius:17px}.welcome h1{font-size:20px}
+.wallet-card{padding:14px}.wallet-balance{font-size:24px}.shortcut-tile{min-height:88px}
+.shortcut-icon{width:40px;height:40px}.provider-choice-grid{padding:0 12px 12px}}
+
 </style>
 </head>
 
@@ -1796,14 +1849,6 @@ body>button[aria-label="Contact Support"]{display:none}
             <p>Ensure your VPN matches the country of the number you purchase, especially for WhatsApp verification. Virtual numbers do not guarantee successful verification or SMS delivery, as third-party apps may reject or restrict them. GustoDigit is not responsible for verification failures or issues caused by external platforms.</p>
         </div>
 
-        <div class="popular-section">
-          <h3>Popular countries</h3>
-          <div class="quick-picks country-showcase" id="countryQuickPicks" aria-label="Popular countries"></div>
-          <h3 class="popular-services-title">Popular services</h3>
-          <div class="quick-picks service-showcase" id="serviceQuickPicks" aria-label="Popular services"></div>
-          <button class="continue-number-btn" id="continueChooseNumber" type="button">Continue to choose number</button>
-        </div>
-
         <div class="stepper">
 
             <div
@@ -1909,9 +1954,11 @@ body>button[aria-label="Contact Support"]{display:none}
                     <strong>Select Country</strong>
                     <span id="allCountryCount">Search and select</span>
                 </div>
+                <div class="quick-picks-label">POPULAR COUNTRIES</div>
+                <div class="quick-picks country-showcase" id="countryQuickPicks" aria-label="Popular countries"></div>
                 <div class="search-box">
-                    <span class="search-icon">/</span>
-                    <input type="search" id="countrySearch" placeholder="Search country (e.g. USA, US, United States)" autocomplete="off">
+                    <span class="search-icon">⌕</span>
+                    <input type="search" id="countrySearch" placeholder="Search or select a country" autocomplete="off">
                 </div>
                 
                 <div class="options-box selector-list collapsed" id="countryOptions">
@@ -1954,17 +2001,11 @@ body>button[aria-label="Contact Support"]{display:none}
             </div>
 
             <div id="selectedCountryContext" class="selected-context" aria-live="polite"></div>
+            <div class="quick-picks-label">POPULAR SERVICES</div>
+            <div class="quick-picks service-showcase" id="serviceQuickPicks" aria-label="Popular services"></div>
             <div class="search-box">
-
                 <span class="search-icon">⌕</span>
-
-                <input
-                    type="search"
-                    id="serviceSearch"
-                    placeholder="Search for a service"
-                    autocomplete="off"
-                >
-
+                <input type="search" id="serviceSearch" placeholder="Search or select a service" autocomplete="off">
             </div>
             
 
@@ -3215,6 +3256,7 @@ async function loadCountries(){
 }
 
 async function chooseProvider(provider){
+    document.body.classList.add("selection-open");
     activeNumberProvider=provider;
     renderProviderTabs();
     countries=[];
@@ -3264,6 +3306,7 @@ async function loadProviderCountries(){
         }).filter(Boolean);
         $("allCountryCount").textContent = `${countries.length} available`;
         renderCountries();
+        renderCountryQuickPicks();
         $("countryOptions").classList.add("collapsed");
     }catch(error){
         if(request !== countryRequestId) return;
@@ -3611,8 +3654,10 @@ $("countrySearch").addEventListener("input", () => {
 $("allCountryProviderCard").addEventListener("click",()=>chooseProvider("smsbower-api"));
 $("allCountry2ProviderCard").addEventListener("click",()=>chooseProvider("virtual-sms-api"));
 $("backToProviderCards").addEventListener("click", () => {
+    document.body.classList.remove("selection-open");
     countries = [];
-    loadCountries();
+    selectedCountry = null; selectedService = null; selectedServer = null;
+    services = []; servers = [];
     showStepPanel(1);
 });
 
@@ -3678,6 +3723,7 @@ async function selectCountry(
     selectedCountry =
         country;
     $("countryOptions").classList.add("collapsed");
+    const countryQuickHost=$("countryQuickPicks");if(countryQuickHost)countryQuickHost.classList.add("hidden");
     const countryContext=$("selectedCountryContext");
     if(countryContext)countryContext.innerHTML='<span class="selected-context-icon">'+countryFlag(country)+'</span><span class="selected-context-copy"><small>SELECTED COUNTRY</small><strong>'+escapeHtml(countryName(country))+'</strong></span>';
 
@@ -3808,7 +3854,7 @@ async function loadServices(){
         $("serviceCount").textContent =
             `${services.length} available`;
 
-
+        renderServiceQuickPicks();
         renderServices();
 
 
@@ -4130,6 +4176,7 @@ async function selectService(
     selectedService =
         service;
     $("serviceOptions").classList.add("collapsed");
+    const serviceQuickHost=$("serviceQuickPicks");if(serviceQuickHost)serviceQuickHost.classList.add("hidden");
     const serviceContext=$("selectedServiceContext");
     if(serviceContext)serviceContext.innerHTML='<span class="selected-context-icon">'+countryFlag(selectedCountry)+'</span><span class="selected-context-copy"><small>SELECTED COUNTRY · SERVICE</small><strong>'+escapeHtml(countryName(selectedCountry))+' · '+serviceIcon(service)+' '+escapeHtml(serviceName(service))+'</strong></span>';
 
@@ -5042,6 +5089,9 @@ STEP NAVIGATION
 function showStepPanel(
     step
 ){
+    document.body.classList.toggle("selection-step-country",step===1);
+    document.body.classList.toggle("selection-step-service",step===2);
+    document.body.classList.toggle("selection-step-server",step===3);
 
     $("countryPanel")
         .classList
@@ -5113,13 +5163,13 @@ function editStep(
 
 
 function goBackToCountry(){
-
+    const quick=$("countryQuickPicks");if(quick)quick.classList.remove("hidden");
     showStepPanel(1);
 }
 
 
 function goBackToService(){
-
+    const quick=$("serviceQuickPicks");if(quick)quick.classList.remove("hidden");
     showStepPanel(2);
 }
 
