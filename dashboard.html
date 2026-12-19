@@ -1910,7 +1910,7 @@ body.selection-open .selector-list.collapsed{display:none}
       <div class="shortcut-heading"><h2>Quick access</h2></div>
       <div class="shortcut-grid">
         <button class="shortcut-tile" type="button" onclick="document.getElementById('purchaseFlow').scrollIntoView({behavior:'smooth',block:'start'})">
-          <span class="shortcut-icon icon-blue"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 8h8M8 12h8M8 16h5"/></svg></span><span>Numbers</span>
+          <span class="shortcut-icon icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg></span><span>Numbers</span>
         </button>
         <button class="shortcut-tile" type="button" onclick="location.href='orders.html'">
           <span class="shortcut-icon icon-green"><svg viewBox="0 0 24 24"><path d="M6 4h12l2 4v12H4V8l2-4ZM4 8h16M9 12h6M9 16h6"/></svg></span><span>Orders</span>
@@ -2439,6 +2439,12 @@ body.selection-open .selector-list.collapsed{display:none}
 
         </button>
 
+
+        <div class="menu-divider" id="adminMenuDivider" hidden></div>
+        <button class="menu-item" id="adminDashboardMenuItem" type="button" hidden onclick="location.href='admin.html'">
+            <span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span>
+            Admin Dashboard
+        </button>
 
         <div class="menu-divider"></div>
 
@@ -3193,6 +3199,17 @@ async function initialize(){
     currentUser =
         data.session.user;
 
+    // Reveal admin navigation only after the database confirms administrator access.
+    try{
+        const adminCheck=await supabaseClient.rpc("is_admin");
+        const isAdmin=adminCheck?.data===true&&!adminCheck?.error;
+        const adminLink=$("adminDashboardMenuItem");
+        const adminDivider=$("adminMenuDivider");
+        if(adminLink)adminLink.hidden=!isAdmin;
+        if(adminDivider)adminDivider.hidden=!isAdmin;
+    }catch(error){
+        console.warn("Admin menu permission check unavailable:",error);
+    }
 
     updateUserUI();
     renderProviderTabs();
