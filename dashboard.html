@@ -5998,53 +5998,15 @@ function renderPurchaseCard(
             : "Code: Waiting for SMS";
 
 
-    const actionButtons =
-        order.status ===
-        "pending" && order.activationId && !String(order.activationId).startsWith("pending:")
-
-            ? `
-                <div class="purchase-actions">
-
-                    <button
-                        type="button"
-                        class="small-action get-code-btn"
-                        data-order-id="${
-                            escapeHtml(
-                                String(
-                                    order.activationId ||
-                                    order.raw?.provider_activation_id ||
-                                    order.raw?.activation_id ||
-                                    order.id ||
-                                    ""
-                                )
-                            )
-                        }"
-                    >
-                        Get Code
-                    </button>
-
-                    <button
-                        type="button"
-                        class="small-action cancel-order-btn"
-                        data-cancel-order="${
-                            escapeHtml(
-                                String(
-                                    order.activationId ||
-                                    order.raw?.provider_activation_id ||
-                                    order.raw?.activation_id ||
-                                    order.id ||
-                                    ""
-                                )
-                            )
-                        }"
-                    >
-                        Cancel
-                    </button>
-
-                </div>
-            `
-
-            : "";
+    const actionButtons = `
+        <div class="purchase-actions">
+            ${order.status === "pending" && order.activationId && !String(order.activationId).startsWith("pending:") ? `
+                <button type="button" class="small-action get-code-btn" data-order-id="${escapeHtml(String(order.activationId || order.id || ""))}">Get Code</button>
+                <button type="button" class="small-action cancel-order-btn" data-cancel-order="${escapeHtml(String(order.activationId || order.id || ""))}">Cancel</button>
+            ` : ""}
+            <a class="small-action view-order-btn" href="orders.html">View order</a>
+        </div>
+    `;
 
 
     return `
