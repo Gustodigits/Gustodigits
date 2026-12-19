@@ -3289,7 +3289,7 @@ function renderCountryQuickPicks(){
  const host=$("countryQuickPicks"); if(!host)return;
  const preferred=[["US","United States"],["GB","United Kingdom"],["DE","Germany"],["CA","Canada"],["FR","France"]];
  const picks=preferred.map(([code,label])=>countries.find(c=>countryName(c).toLowerCase()===label.toLowerCase()||String(countryKey(c)).toUpperCase()===code||String(c.code||"").toUpperCase()===code)).filter(Boolean);
- const list=picks.length?picks:countries.slice(0,5);
+ const list=[...new Map([...picks,...countries].map(c=>[countryKey(c),c])).values()].slice(0,5);
  host.innerHTML=list.map(c=>{const key=countryKey(c),active=selectedCountry&&countryKey(selectedCountry)===key;return '<button type="button" class="quick-pick '+(active?'selected':'')+'" data-quick-country="'+escapeHtml(key)+'"><span class="quick-pick-icon">'+countryFlag(c)+'</span><span class="quick-pick-name">'+escapeHtml(countryName(c))+'</span></button>';}).join("");
  host.querySelectorAll("[data-quick-country]").forEach(b=>b.addEventListener("click",()=>{const c=countries.find(x=>countryKey(x)===b.dataset.quickCountry);if(c)selectCountry(c);}));
 }
@@ -3539,6 +3539,8 @@ async function selectCountry(
 
     selectedService =
         null;
+    const serviceContext=$("selectedServiceContext");
+    if(serviceContext)serviceContext.innerHTML="";
 
 
     selectedServer =
@@ -3984,7 +3986,7 @@ async function selectService(
         service;
     $("serviceOptions").classList.add("collapsed");
     const serviceContext=$("selectedServiceContext");
-    if(serviceContext)serviceContext.innerHTML='<span class="selected-context-icon">'+serviceIcon(service)+'</span><span class="selected-context-copy"><small>SELECTED SERVICE</small><strong>'+escapeHtml(serviceName(service))+'</strong></span>';
+    if(serviceContext)serviceContext.innerHTML='<span class="selected-context-icon">'+countryFlag(selectedCountry)+'</span><span class="selected-context-copy"><small>SELECTED COUNTRY · SERVICE</small><strong>'+escapeHtml(countryName(selectedCountry))+' · '+serviceIcon(service)+' '+escapeHtml(serviceName(service))+'</strong></span>';
 
 
     selectedServer =
