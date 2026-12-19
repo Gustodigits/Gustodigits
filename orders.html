@@ -29,7 +29,39 @@ const SUPABASE_URL='https://gvuaxtsdpmrragkkjowv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_oDAsADaZzLDiFX0cXogUyw_tTQYCa2k';
 const TEXT_VERIFIED_FUNCTION_URL=`${SUPABASE_URL}/functions/v1/text-verified-api`;
 const VIRTUAL_SMS_FUNCTION_URL=`${SUPABASE_URL}/functions/v1/virtual-sms-api`;
-const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const GUSTO_ADMIN_PREVIEW = (() => {
+  try { return window.sessionStorage.getItem("gusto_admin_preview") === "1"; }
+  catch { return false; }
+})();
+const GUSTO_AUTH_OPTIONS = GUSTO_ADMIN_PREVIEW ? {
+  auth: {
+    storage: window.sessionStorage,
+    storageKey: "gusto-admin-preview-auth",
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: false
+  }
+} : undefined;
+const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,GUSTO_AUTH_OPTIONS);
+function mountGustoPreviewBanner(){
+  if(!GUSTO_ADMIN_PREVIEW || document.getElementById("gustoPreviewBanner"))return;
+  const bar=document.createElement("div");
+  bar.id="gustoPreviewBanner";
+  bar.style.cssText="position:sticky;top:0;z-index:99999;background:#12345a;color:#fff;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 12px Arial,sans-serif";
+  const label=document.createElement("span");label.textContent="ADMIN PREVIEW · Viewing this customer's account";
+  const exit=document.createElement("button");exit.type="button";exit.textContent="Exit preview";
+  exit.style.cssText="border:0;border-radius:7px;padding:7px 11px;background:#fff;color:#12345a;font-weight:800;cursor:pointer";
+  exit.addEventListener("click",async()=>{
+    exit.disabled=true;exit.textContent="Closing…";
+    try{await supabaseClient.auth.signOut();}catch(e){console.warn("Preview sign-out:",e);}
+    try{sessionStorage.removeItem("gusto_admin_preview");sessionStorage.removeItem("gusto-admin-preview-auth");}catch{}
+    location.replace("login.html");
+  });
+  bar.append(label,exit);document.body.prepend(bar);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountGustoPreviewBanner);
+else mountGustoPreviewBanner();
+
 let currentSession=null,currentOrders=[],pendingCancelOrder=null;
 const $=id=>document.getElementById(id);
 const escapeHtml=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
