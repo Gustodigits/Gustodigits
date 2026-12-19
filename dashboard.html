@@ -1831,6 +1831,12 @@ body.selection-open .selector-list.collapsed{display:none}
 .how-it-works-hint .notice-info-btn{width:22px!important;height:22px!important;min-width:22px!important;flex:0 0 22px!important;border-color:#d7c6ff!important;background:#fff!important;color:#7044b5!important;font-size:14px!important}
 .provider-notice-modal{border-top:4px solid #8251c8!important}
 
+
+/* Important Verification is now opened only from the How it works buttons */
+.verification-overlay{display:none!important}
+.verification-overlay.show{display:flex!important}
+.provider-notice-overlay{display:none!important}
+
 </style>
 </head>
 
@@ -2983,7 +2989,7 @@ function hideLoading(){
 }
 
 
-function openProviderNotice(){const el=$("providerNoticeOverlay");if(el)el.classList.add("show");}
+function openProviderNotice(){const el=$("verificationOverlay");if(el){el.style.display="";el.classList.add("show");}}
 function closeProviderNotice(){const el=$("providerNoticeOverlay");if(el)el.classList.remove("show");}
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeProviderNotice();});
 
@@ -6677,11 +6683,8 @@ VERIFICATION POPUP
 ========================================================= */
 
 function closeVerification(){
-
-    $("verificationOverlay")
-        .style
-        .display =
-        "none";
+    const el=$("verificationOverlay");
+    if(el){el.classList.remove("show");el.style.display="none";}
 }
 
 
