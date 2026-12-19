@@ -1524,6 +1524,80 @@ a{
     font-size:9px;
 }
 
+
+/* =========================================================
+   GUSTODIGITS DASHBOARD — APPROVED BLUE FINTECH REDESIGN
+   Presentation-only overrides. Existing IDs and app logic stay intact.
+========================================================= */
+:root{
+ --primary:#246fe5;--primary-dark:#1554bb;--primary-soft:#edf4ff;
+ --blue:#246fe5;--bg:#f5f8fc;--text:#17243a;--muted:#77849a;
+ --border:#e6ebf3;--shadow:0 8px 26px rgba(29,65,120,.065);
+}
+body{background:#f5f8fc;color:#17243a}
+.app{max-width:680px;padding-bottom:104px}
+.header{background:rgba(255,255,255,.94);border-bottom:1px solid #edf0f5}
+.header-inner{height:70px;padding:0 19px}
+.header-left{gap:0}
+.brand-name{font-size:19px;letter-spacing:-.55px;color:#17243a}
+.brand-sub{letter-spacing:1px;color:#8491a5}
+.header-right{gap:9px}
+.menu-btn,.icon-btn{width:42px;height:42px;border-radius:14px;background:#f6f8fc;border:1px solid #e9edf4;box-shadow:none;color:#263750}
+.main{padding:21px 18px 25px}
+.welcome{margin:1px 2px 18px}
+.welcome-small{font-size:12px;color:#7e8ba0;margin-bottom:5px}
+.welcome h1{font-size:25px;letter-spacing:-.8px;color:#17243a}
+.wallet-card{background:linear-gradient(128deg,#173d83 0%,#246fe5 65%,#438cf0 100%);border-radius:23px;padding:21px;margin-bottom:19px;box-shadow:0 13px 30px rgba(30,91,190,.19);position:relative;overflow:hidden}
+.wallet-card:after{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-66px;top:-95px;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 46px rgba(255,255,255,.025);pointer-events:none}
+.wallet-label{font-size:12px;letter-spacing:.15px;color:rgba(255,255,255,.82)}
+.wallet-balance{font-size:31px;letter-spacing:-.8px;margin-top:8px}
+.wallet-icon{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.15);border-radius:15px}
+.wallet-bottom{margin-top:20px;justify-content:flex-start;flex-wrap:wrap}
+.wallet-note{font-size:11px;flex:1 1 145px}
+.fund-btn{padding:11px 15px;border-radius:12px;background:#fff;color:#1758bd;font-size:12px}
+.wallet-transactions{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:0 13px;border:1px solid rgba(255,255,255,.35);border-radius:12px;color:#fff;font-size:11px;font-weight:800;background:rgba(255,255,255,.11)}
+.shortcut-section{margin:0 0 21px}
+.shortcut-heading{font-size:15px;font-weight:850;letter-spacing:-.2px;margin:0 2px 11px;color:#1c2a40}
+.shortcut-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.shortcut-tile{min-width:0;min-height:91px;padding:12px 5px 10px;border:1px solid #e8edf4;border-radius:17px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#283a54;box-shadow:0 4px 13px rgba(30,60,100,.035);font-size:10px;font-weight:800;text-align:center}
+.shortcut-icon{width:37px;height:37px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:#edf4ff;color:#246fe5;font-size:19px}
+.flow-card{border:1px solid #e8edf4;border-radius:22px;box-shadow:0 8px 25px rgba(29,65,120,.055);background:#fff}
+.flow-header{padding:19px 18px 14px}
+.flow-title{font-size:18px;letter-spacing:-.4px;color:#192941}
+.flow-subtitle{font-size:11.5px;line-height:1.5;color:#8390a4}
+.provider-choice-grid{gap:12px;margin:0 0 17px;padding:0 16px}
+.provider-choice-card{min-height:119px;border-radius:17px;background:#f9fbff;border:1px solid #e5ebf4;gap:8px}
+.provider-choice-card.active{border-color:#4b8af0;background:linear-gradient(145deg,#edf4ff,#f8fbff);box-shadow:0 0 0 2px rgba(36,111,229,.10)}
+.provider-choice-flag{font-size:29px}
+.provider-choice-title{font-size:13px}
+.provider-choice-meta{font-size:10px}
+.stepper{margin:0 15px;padding:12px 3px 15px}
+.step-panel{padding:17px}
+.selection-label strong{font-size:13px}
+.search-box input{height:48px;border-radius:14px;background:#f9fbfe;border-color:#e4eaf2;font-size:12px}
+.options-box{border-radius:15px;border-color:#e7edf4}
+.quick-pick{border-radius:14px;min-height:72px}
+.server-card{border-radius:16px;border-color:#e7edf4;padding:13px}
+.buy-btn{height:49px;border-radius:14px;background:linear-gradient(110deg,#246fe5,#347df0)}
+.section{margin-top:23px}
+.section-head{margin-bottom:12px}
+.section-title{font-size:16px;letter-spacing:-.25px}
+.purchase-card{border-radius:16px;border-color:#e8edf4;box-shadow:0 4px 14px rgba(30,60,100,.035)}
+.bottom-nav{height:73px;background:rgba(255,255,255,.97);border-top:1px solid #e9edf4;box-shadow:0 -7px 24px rgba(30,60,100,.045);padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{font-size:10px;font-weight:750;color:#8a96a8}
+.nav-item.active{color:#246fe5}
+.nav-icon{font-size:20px}
+@media(max-width:390px){
+ .main{padding:18px 13px 22px}
+ .header-inner{padding:0 14px}
+ .shortcut-grid{gap:7px}
+ .shortcut-tile{min-height:86px;font-size:9px}
+ .wallet-card{padding:18px}
+ .wallet-balance{font-size:28px}
+ .provider-choice-grid{gap:9px;padding:0 12px}
+ .provider-choice-card{min-height:111px}
+}
+
 </style>
 </head>
 
@@ -1537,13 +1611,7 @@ a{
 
         <div class="header-left">
 
-            <button
-                class="menu-btn"
-                id="menuBtn"
-                type="button"
-            >
-                ☰
-            </button>
+            
 
             <div class="brand">
 
@@ -1568,6 +1636,14 @@ a{
             >
                 ↻
             </button>
+
+            <button
+                            class="menu-btn"
+                            id="menuBtn"
+                            type="button"
+                        >
+                            ☰
+                        </button>
 
         </div>
 
@@ -1621,6 +1697,7 @@ a{
             <div class="wallet-note">
                 Use your wallet to purchase numbers
             </div>
+            <a href="transactions.html" class="wallet-transactions">Transactions</a>
 
             <a
                 href="wallet.html"
@@ -1634,7 +1711,25 @@ a{
     </section>
 
 
-    <section class="flow-card">
+    <section class="shortcut-section" aria-label="Explore services">
+        <div class="shortcut-heading">Explore Services</div>
+        <div class="shortcut-grid">
+            <button class="shortcut-tile" type="button" onclick="document.getElementById('purchaseFlow').scrollIntoView({behavior:'smooth',block:'start'})">
+                <span class="shortcut-icon">📱</span><span>Virtual Numbers</span>
+            </button>
+            <button class="shortcut-tile" type="button" onclick="document.getElementById('purchaseFlow').scrollIntoView({behavior:'smooth',block:'start'})">
+                <span class="shortcut-icon">🌍</span><span>Countries</span>
+            </button>
+            <a class="shortcut-tile" href="orders.html?v=20261028-2">
+                <span class="shortcut-icon">🧾</span><span>My Orders</span>
+            </a>
+            <button class="shortcut-tile" type="button" onclick="openSupportChooser()">
+                <span class="shortcut-icon">💬</span><span>Help &amp; Support</span>
+            </button>
+        </div>
+    </section>
+
+    <section class="flow-card" id="purchaseFlow">
 
         <div class="flow-header">
 
