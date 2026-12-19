@@ -1307,6 +1307,20 @@ td{
         </div>
       </div>
 
+      <!-- CUSTOMER AND ALL-TIME METRICS -->
+      <div class="panel" style="margin-bottom:18px"><div class="panel-header"><div class="panel-title">All-time activity</div></div><div class="panel-body"><div class="stats">
+        <div class="stat-card"><div class="stat-label">Total deposits</div><div class="stat-value" id="metricDeposits">₦0</div><small id="metricDepositCount">0 verified deposits</small></div>
+        <div class="stat-card"><div class="stat-label">OTP sales, all time</div><div class="stat-value" id="metricOtpSales">₦0</div><small id="metricOtpCount">0 completed orders</small></div>
+      </div></div></div>
+      <div style="color:#2563eb;font-size:15px;font-weight:700;letter-spacing:.04em;margin:18px 0 12px">CUSTOMERS</div>
+      <div class="stats" style="margin-bottom:18px">
+        <div class="stat-card"><div class="stat-label">Total customers</div><div class="stat-value" id="metricCustomers">0</div></div>
+        <div class="stat-card"><div class="stat-label">Verified customers</div><div class="stat-value" id="metricVerified">0</div></div>
+        <div class="stat-card"><div class="stat-label">Unverified customers</div><div class="stat-value" id="metricUnverified">0</div></div>
+        <div class="stat-card"><div class="stat-label">Customers with deposits</div><div class="stat-value" id="metricWithDeposits">0</div></div>
+        <div class="stat-card"><div class="stat-label">Customers without deposits</div><div class="stat-value" id="metricWithoutDeposits">0</div></div>
+      </div>
+
       <!-- STATS -->
 
       <div class="stats">
@@ -2474,6 +2488,7 @@ async function loadEverything(){
 
   updateStats();
   void loadSalesOverview();
+  void loadCustomerMetrics();
 }
 
 async function loadDashboardStats(){
@@ -2530,7 +2545,7 @@ async function loadUsers(){
     `
       <tr>
         <td
-          colspan="6"
+          colspan="3"
           class="loading"
         >
           Loading users...
@@ -2545,7 +2560,7 @@ async function loadUsers(){
       error
     } =
       await supabaseClient.rpc(
-        "admin_get_users"
+        "admin_get_users_v2"
       );
 
     if(error)
@@ -2570,7 +2585,7 @@ async function loadUsers(){
       `
         <tr>
           <td
-            colspan="6"
+            colspan="3"
             class="empty"
           >
             Failed to load users.
@@ -2588,12 +2603,11 @@ async function loadUsers(){
 
 
 function userDisplayName(user){
-  const meta=user?.raw_user_meta_data||user?.user_metadata||{};
-  return user?.full_name||user?.name||user?.display_name||meta.full_name||meta.name||meta.display_name||[user?.first_name,user?.last_name].filter(Boolean).join(" ")||"Name not provided";
+  return [user?.first_name,user?.last_name].filter(Boolean).join(" ").trim() || user?.email || "Name not provided";
 }
 function userAccountStatus(user){
-  if(user?.is_verified===true||user?.email_confirmed_at||user?.confirmed_at||user?.email_verified===true)return "Verified";
-  return "Unverified";
+  if(user?.banned_until && new Date(user.banned_until)>new Date())return "Suspended";
+  return user?.email_confirmed_at ? "Verified" : "Unverified";
 }
 function renderUsers(list){
 
@@ -4146,36 +4160,89 @@ function renderSmsServers(){let b=document.getElementById("smsServersBody");if(!
 async function saveSmsServerSetting(country_id,service_code,server_id,server_name,is_active,admin_tier){if(admin_tier===undefined){const el=document.getElementById("tier_"+server_id);admin_tier=el?el.value:null}try{await smsbowerAdminRequest({action:"save_server_setting",country_id,service_code,server_id,server_name,is_active,admin_tier:admin_tier||null});let d=await smsbowerAdminRequest({action:"list_server_settings"});smsServerSettings=smsRows(d,"settings");renderSmsServers();showToast("Server setting saved.")}catch(e){showToast(e.message,"error")}}
 async function saveSmsDisplaySettings(){let country_id=document.getElementById("smsServerCountry").value,service_code=document.getElementById("smsServerService").value,max_servers=Number(document.getElementById("smsMaxServers").value),preferred_tier=document.getElementById("smsPreferredTier").value||null;if(!country_id||!service_code)return showToast("Choose country and service first.","error");if(!Number.isInteger(max_servers)||max_servers<1||max_servers>100)return showToast("Maximum servers must be 1–100.","error");try{await smsbowerAdminRequest({action:"save_display_setting",country_id,service_code,max_servers,preferred_tier});await loadSmsSettings();showToast("Display settings saved.")}catch(e){showToast(e.message,"error")}}
 /* SALES OVERVIEW */
+function localDateInputValue(date=new Date()){
+ const local=new Date(date.getTime()-date.getTimezoneOffset()*60000);return local.toISOString().slice(0,10);
+}
 function salesDateRange(){
- const now=new Date(),p=document.getElementById("salesPeriod")?.value||"today";let start=new Date(now),end=new Date(now);start.setHours(0,0,0,0);end.setHours(0,0,0,0);
- if(p==="week")start.setDate(start.getDate()-6);else if(p==="month")start.setDate(start.getDate()-29);else if(p==="year")start=new Date(now.getFullYear(),0,1);else if(p==="custom"){const a=salesStartDate.value,b=salesEndDate.value;if(!a||!b)return null;start=new Date(a+"T00:00:00");end=new Date(b+"T00:00:00");if(Number.isNaN(start.getTime())||Number.isNaN(end.getTime())||start>end)return null;}end.setDate(end.getDate()+1);return {start,end};
+ const now=new Date(),period=document.getElementById("salesPeriod")?.value||"today";
+ let start=new Date(now),end=new Date(now);start.setHours(0,0,0,0);end.setHours(0,0,0,0);
+ if(period==="week")start.setDate(start.getDate()-6);
+ else if(period==="month")start.setDate(start.getDate()-29);
+ else if(period==="year")start=new Date(now.getFullYear(),0,1);
+ else if(period==="custom"){
+  const a=document.getElementById("salesStartDate").value,b=document.getElementById("salesEndDate").value;
+  if(!a||!b)return null;start=new Date(a+"T00:00:00");end=new Date(b+"T00:00:00");
+  if(Number.isNaN(start.getTime())||Number.isNaN(end.getTime())||start>end)return null;
+ }
+ end.setDate(end.getDate()+1);return {start,end};
 }
 function handleSalesPeriodChange(){
  const custom=document.getElementById("salesPeriod").value==="custom";
  document.getElementById("salesStartWrap").classList.toggle("hidden",!custom);
  document.getElementById("salesEndWrap").classList.toggle("hidden",!custom);
- if(custom){const d=new Date().toLocaleDateString("en-CA"),a=document.getElementById("salesStartDate"),b=document.getElementById("salesEndDate");if(!a.value)a.value=d;if(!b.value)b.value=d;}
+ if(custom){const d=localDateInputValue(),a=document.getElementById("salesStartDate"),b=document.getElementById("salesEndDate");if(!a.value)a.value=d;if(!b.value)b.value=d;}
  loadSalesOverview();
 }
 async function loadSalesOverview(){
- const n=++salesRequest,r=salesDateRange(),note=document.getElementById("salesOverviewNote");if(!r){note.textContent="Choose a valid date range.";return;}note.textContent="Loading selected sales…";
- try{const rows=[];let from=0,size=1000;while(true){const {data,error}=await supabaseClient.from("virtual_number_orders").select("created_at,status,customer_price_ngn,price,service_name,service,service_code").gte("created_at",r.start.toISOString()).lt("created_at",r.end.toISOString()).order("created_at",{ascending:false}).range(from,from+size-1);if(error)throw error;const batch=data||[];rows.push(...batch);if(batch.length<size)break;from+=size;if(from>=50000)break;}if(n!==salesRequest)return;salesRows=rows;populateSalesServices();renderSalesOverview();note.textContent=rows.length>=50000?"Showing up to 50,000 orders; narrow the dates for complete results.":"Based on "+rows.length.toLocaleString("en-NG")+" virtual-number orders in this period.";
- }catch(e){if(n!==salesRequest)return;note.textContent="Unable to load sales: "+e.message;showToast("Unable to load sales overview.","error");}
+ const range=salesDateRange(),note=document.getElementById("salesOverviewNote");
+ if(!range){note.textContent="Choose a valid date range.";return;}
+ note.textContent="Loading selected sales…";
+ const args={p_start:range.start.toISOString(),p_end:range.end.toISOString()};
+ try{
+  const {data:services,error:serviceError}=await supabaseClient.rpc("admin_get_sales_services",args);
+  if(serviceError)throw serviceError;
+  const select=document.getElementById("salesService"),previous=select.value,options=Array.isArray(services)?services:[];
+  select.innerHTML='<option value="all">All services</option>'+options.map(x=>'<option value="'+escapeHtml(x.service_key).replace(/"/g,"&quot;")+'">'+escapeHtml(x.service_label)+'</option>').join("");
+  select.value=options.some(x=>x.service_key===previous)?previous:"all";
+  await renderSalesOverview();
+  note.textContent="Sales are calculated from actual virtual-number orders in the selected date range.";
+ }catch(e){note.textContent="Unable to load sales: "+(e.message||"Unknown error");showToast("Unable to load sales overview.","error");}
 }
-function populateSalesServices(){
- const select=document.getElementById("salesService"),selected=select.value;
- const services=[...new Set(salesRows.map(x=>String(x.service_name||x.service||x.service_code||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- select.innerHTML='<option value="all">All services</option>'+services.map(v=>'<option value="'+escapeHtml(v).replace(/"/g,"&quot;")+'">'+escapeHtml(v)+'</option>').join("");
- if(services.includes(selected))select.value=selected;
+async function renderSalesOverview(){
+ const range=salesDateRange();if(!range)return;
+ const request=++salesRequest;
+ const {data,error}=await supabaseClient.rpc("admin_get_sales_overview",{
+  p_start:range.start.toISOString(),p_end:range.end.toISOString(),
+  p_status:document.getElementById("salesStatus").value,
+  p_service:document.getElementById("salesService").value==="all"?null:document.getElementById("salesService").value
+ });
+ if(request!==salesRequest)return;
+ if(error){document.getElementById("salesOverviewNote").textContent="Unable to calculate sales: "+error.message;return;}
+ const row=Array.isArray(data)?data[0]:data,total=Number(row?.total_sales||0),count=Number(row?.order_count||0),average=Number(row?.average_order_value||0);
+ document.getElementById("salesTotal").textContent=formatMoney(total);
+ document.getElementById("salesCount").textContent=count.toLocaleString("en-NG");
+ document.getElementById("salesAverage").textContent=formatMoney(average);
+ document.getElementById("salesCountLabel").textContent=({completed:"Completed orders",failed:"Failed orders",cancelled:"Cancelled orders"})[document.getElementById("salesStatus").value]||"Orders";
 }
-function renderSalesOverview(){
- const st=document.getElementById("salesStatus").value,service=document.getElementById("salesService").value,aliases={completed:["completed","success","successful","received"],failed:["failed","failure","error"],cancelled:["cancelled","canceled","refunded"]};
- const rows=salesRows.filter(x=>(aliases[st]||[st]).includes(String(x.status||"").toLowerCase().replace(/[_ ]/g,"-"))&&(service==="all"||String(x.service_name||x.service||x.service_code||"").trim()===service));
- const total=rows.reduce((v,x)=>v+Number(x.customer_price_ngn??x.price??0),0);
- salesTotal.textContent=formatMoney(total);salesCount.textContent=rows.length.toLocaleString("en-NG");salesAverage.textContent=formatMoney(rows.length?total/rows.length:0);salesCountLabel.textContent=({completed:"Completed orders",failed:"Failed orders",cancelled:"Cancelled orders"})[st]||"Orders";
+async function loadCustomerMetrics(){
+ try{
+  const {data,error}=await supabaseClient.rpc("admin_get_customer_metrics");if(error)throw error;
+  const m=Array.isArray(data)?data[0]:data;if(!m)throw new Error("No customer metrics returned.");
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=Number(value||0).toLocaleString("en-NG");};
+  document.getElementById("metricDeposits").textContent=formatMoney(m.total_deposits);
+  document.getElementById("metricDepositCount").textContent=Number(m.verified_deposits||0).toLocaleString("en-NG")+" verified deposits";
+  document.getElementById("metricOtpSales").textContent=formatMoney(m.otp_sales);
+  document.getElementById("metricOtpCount").textContent=Number(m.otp_orders||0).toLocaleString("en-NG")+" completed orders";
+  set("metricCustomers",m.total_customers);set("metricVerified",m.verified_customers);
+  set("metricUnverified",m.unverified_customers);set("metricWithDeposits",m.customers_with_deposits);
+  set("metricWithoutDeposits",m.customers_without_deposits);
+ }catch(e){showToast("Customer statistics could not be loaded: "+e.message,"error");}
 }
-function loginAsCustomer(){showToast("Customer login requires secure server-side impersonation support. No account has been switched.","error");}
-
+async function loginAsCustomer(){
+ if(!currentViewedUser?.user_id){showToast("Select a customer first.","error");return;}
+ try{
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error||!session?.access_token)throw new Error("Your administrator session has expired. Please sign in again.");
+  const response=await fetch(SUPABASE_URL+"/functions/v1/admin-impersonate",{
+   method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+   body:JSON.stringify({user_id:currentViewedUser.user_id})
+  });
+  const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Customer preview could not be started.");
+  const tab=window.open(result.login_url,"_blank");
+  if(!tab)throw new Error("Your browser blocked the new tab. Allow pop-ups for this site and try again.");
+  showToast("Customer session opened separately. Your admin session remains open.");
+ }catch(e){showToast(e.message||"Customer preview failed.","error");}
+}
 /* =========================================================
    STATS
 ========================================================= */
