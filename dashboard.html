@@ -1598,6 +1598,96 @@ body{background:#f5f8fc;color:#17243a}
  .provider-choice-card{min-height:111px}
 }
 
+
+/* Approved GustoDigits dashboard layout */
+:root{--primary:#2165e8;--primary-dark:#17457f;--primary-soft:#eaf2ff;--text:#1d2d47;--muted:#8994a4;--border:#e9edf4;--bg:#f4f7fc;--shadow:0 7px 24px rgba(28,55,100,.045)}
+body{background:#f4f7fc;color:#17243b}
+.app{max-width:680px;padding-bottom:100px}
+.header{position:relative;background:transparent;border:0;backdrop-filter:none}
+.header-inner{height:78px;padding:12px 18px}
+.brand-mark{width:52px;height:52px;border-radius:16px;background:#2165e8;color:#fff;display:grid;place-items:center;font-size:29px;font-weight:700;margin-right:13px}
+.brand-name{font-size:19px;color:#101c30;letter-spacing:-.45px}
+.brand-sub{font-size:9px;letter-spacing:.45px;color:#929baa;font-weight:600;margin-top:4px}
+.header-right{gap:10px}
+.menu-btn,.icon-btn{width:54px;height:54px;border:0;border-radius:15px;background:#f0f3f9;box-shadow:none;color:#43516a}
+.menu-btn svg,.icon-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.main{padding:10px 18px 26px}
+.welcome-panel{background:#fff;border:1px solid #edf0f5;border-radius:26px;padding:21px 20px 22px;margin:0 0 17px}
+.welcome-small{font-size:13px;color:#929baa;margin-bottom:18px;font-weight:500}
+.welcome h1{font-size:27px;color:#1a2b47;letter-spacing:-.8px;line-height:1.2}
+.welcome-copy p{font-size:12px;color:#9099a7;margin-top:14px}
+.wallet-card{background:#173e73;color:#fff;border-radius:25px;padding:21px;margin:0 0 24px;box-shadow:none}
+.wallet-heading{display:flex;justify-content:space-between;align-items:center}
+.wallet-label{font-size:13px;letter-spacing:.15px;color:#dce8f7;font-weight:700}
+.wallet-heading-icon{width:30px;height:30px;fill:none;stroke:#dce8f7;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wallet-balance-row{display:flex;align-items:center;justify-content:space-between;margin-top:25px}
+.wallet-balance{font-size:32px;letter-spacing:-.8px;font-weight:850;margin:0}
+.balance-visibility{background:transparent;color:#dce8f7;padding:5px}
+.balance-visibility svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wallet-divider{height:1px;background:rgba(255,255,255,.22);margin:27px 0 22px}
+.wallet-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fund-btn,.wallet-transactions{min-height:72px;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:800;text-decoration:none}
+.fund-btn{background:#fff;color:#1b477e}
+.wallet-transactions{background:#2b568c;color:#fff}
+.fund-btn svg,.wallet-transactions svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shortcut-section{margin:0 0 20px}
+.shortcut-heading{display:flex;align-items:center;justify-content:space-between;margin:0 1px 12px}
+.shortcut-heading h2{font-size:20px;font-weight:800;color:#1c2d49;letter-spacing:-.45px}
+.shortcut-heading a{font-size:11px;color:#2165c9;font-weight:800}
+.shortcut-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.shortcut-tile{min-width:0;min-height:125px;padding:12px 4px;border:1px solid #f0f2f7;border-radius:20px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#26354c;box-shadow:none;font-size:11px;font-weight:700;text-align:center;line-height:1.35}
+.shortcut-icon{width:59px;height:59px;border-radius:17px;display:flex;align-items:center;justify-content:center;background:#eaf1ff;color:#2465c9}
+.shortcut-icon svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shortcut-icon.icon-green{background:#e9f7f1;color:#258f69}.shortcut-icon.icon-orange{background:#fff3e3;color:#c48b2b}.shortcut-icon.icon-purple{background:#f1ebff;color:#8060bf}
+.flow-card{border:1px solid #edf0f5;border-radius:26px;background:#fff;box-shadow:none;overflow:hidden}
+.flow-header{padding:21px 20px 15px}
+.flow-title{font-size:21px;color:#1c2d49;letter-spacing:-.45px}
+.flow-subtitle{font-size:12px;color:#929baa;margin-top:8px}
+.provider-choice-grid{display:flex;flex-direction:column;gap:12px;margin:0;padding:0 20px 16px}
+.provider-choice-card{width:100%;min-height:92px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;text-align:left;padding:14px 15px;border-radius:22px;border:1px solid #e1e4e9;background:#f8f9fc}
+.provider-choice-card.active{background:#eaf2ff;border:1.5px solid #9cbcf5;box-shadow:none}
+.provider-card-icon{width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;color:#2165c9;flex:0 0 56px}
+.provider-card-icon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.provider-card-copy{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.provider-card-copy strong{font-size:16px;color:#131c2b;font-weight:800}
+.provider-card-copy small{font-size:11px;color:#818c9c}
+.provider-select{padding:7px 12px;border-radius:20px;background:#d7eaff;color:#28619b;font-size:11px;font-weight:800}
+.provider-choice-card:not(.active) .provider-select{background:#e8e9ed;color:#505967}
+.popular-section{padding:12px 20px 20px;border-top:1px solid #eef0f4}
+.popular-section h3{font-size:15px;color:#171f2d;margin:14px 0 13px}
+.popular-services-title{margin-top:22px!important}
+.country-showcase,.service-showcase{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:0 0 2px}
+.country-showcase::-webkit-scrollbar,.service-showcase::-webkit-scrollbar{display:none}
+.country-showcase .quick-pick{min-width:76px;max-width:unset;min-height:100px;padding:10px 7px;border:0;border-radius:17px;background:#f4f7fc;box-shadow:none;gap:10px}
+.country-showcase .quick-pick-icon{font-size:25px}
+.country-showcase .quick-pick-name{font-size:11px;color:#344154}
+.service-showcase .quick-pick{min-width:auto;max-width:none;min-height:50px;flex-direction:row;padding:9px 13px;border:0;border-radius:15px;background:#f4f7fc;box-shadow:none;gap:8px}
+.service-showcase .quick-pick-icon{width:24px;height:24px;display:grid;place-items:center;font-size:0}
+.service-line-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.service-showcase .quick-pick-name{font-size:12px;color:#39475b}
+.continue-number-btn{width:100%;height:65px;border-radius:17px;background:#2165e8;color:#fff;font-size:16px;font-weight:800;margin-top:18px}
+.stepper,.step-panel,#providerFallback{display:none}
+body.selection-open .stepper{display:grid}
+body.selection-open #countryPanel,body.selection-open #servicePanel,body.selection-open #serverPanel{display:block}
+body.selection-open #providerFallback{display:block}
+.step-panel{padding:16px 20px}
+.step-panel.hidden{display:none!important}
+#countryPanel .back-row{display:none}
+.section{margin-top:20px}
+.section-head{margin-bottom:12px}
+.section-title{font-size:20px;color:#1c2d49}
+.see-more{font-size:11px}
+.purchase-card{border-radius:17px;border-color:#edf0f5;box-shadow:none;padding:15px}
+.purchase-service{font-size:14px}
+.purchase-country{font-size:11px}
+.bottom-nav{height:78px;width:min(680px,100%);background:rgba(255,255,255,.97);border:1px solid #edf0f5;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -5px 20px rgba(25,50,90,.04);padding:7px 8px max(8px,env(safe-area-inset-bottom))}
+.nav-item{font-size:10px;gap:5px;color:#929baa}
+.nav-icon{width:23px;height:23px;display:grid;place-items:center}
+.nav-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{color:#2165c9;background:transparent}
+body:not(.selection-open) #providerFallback{display:none}
+@media(max-width:390px){.main{padding:8px 12px 24px}.header-inner{padding:10px 13px}.brand-mark{width:47px;height:47px}.shortcut-grid{gap:7px}.shortcut-tile{min-height:112px;font-size:10px}.wallet-card{padding:19px}.wallet-balance{font-size:29px}.provider-choice-grid{padding:0 14px 14px}.flow-header{padding:19px 16px 13px}.popular-section{padding:10px 15px 17px}.country-showcase .quick-pick{min-width:68px}.section-title{font-size:19px}}
+
 </style>
 </head>
 
@@ -1606,127 +1696,72 @@ body{background:#f5f8fc;color:#17243a}
 <div class="app">
 
 <header class="header">
-
-    <div class="header-inner">
-
-        <div class="header-left">
-
-            
-
-            <div class="brand">
-
-                <div class="brand-name">
-                    Gustodigits
-                </div>
-
-                <div class="brand-sub">
-                    Virtual Numbers
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="header-right">
-
-            <button
-                class="icon-btn"
-                id="refreshBtn"
-                type="button"
-            >
-                ↻
-            </button>
-
-            <button
-                            class="menu-btn"
-                            id="menuBtn"
-                            type="button"
-                        >
-                            ☰
-                        </button>
-
-        </div>
-
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="brand-mark" aria-hidden="true">G</div>
+      <div class="brand">
+        <div class="brand-name">GustoDigits</div>
+        <div class="brand-sub">YOUR DIGITAL NUMBER HUB</div>
+      </div>
     </div>
-
+    <div class="header-right">
+      <button class="icon-btn notification-btn" id="refreshBtn" type="button" aria-label="Refresh dashboard" title="Refresh">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+      </button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
 </header>
 
 
 <main class="main">
 
-    <div class="welcome">
-
-        <div class="welcome-small">
-            Welcome back
+    <section class="welcome-panel">
+      <div class="welcome-topline">
+        <div class="welcome-copy">
+          <div class="welcome-small">Welcome back <span aria-hidden="true">👋</span></div>
+          <h1 id="welcomeName">Hello, Customer</h1>
+          <p>Here's what's happening with your account.</p>
         </div>
-
-        <h1 id="welcomeName">
-            Hello 👋
-        </h1>
-
-    </div>
-
-
-    <section class="wallet-card">
-
-        <div class="wallet-top">
-
-            <div>
-
-                <div class="wallet-label">
-                    Wallet Balance
-                </div>
-
-                <div
-                    class="wallet-balance"
-                    id="walletBalance"
-                >
-                    ₦0.00
-                </div>
-
-            </div>
-
-            <div class="wallet-icon">
-                💳
-            </div>
-
-        </div>
-
-        <div class="wallet-bottom">
-
-            <div class="wallet-note">
-                Use your wallet to purchase numbers
-            </div>
-            <a href="transactions.html" class="wallet-transactions">Transactions</a>
-
-            <a
-                href="wallet.html"
-                class="fund-btn"
-            >
-                + Fund Wallet
-            </a>
-
-        </div>
-
+      </div>
     </section>
 
+    <section class="wallet-card">
+      <div class="wallet-heading">
+        <span class="wallet-label">TOTAL WALLET BALANCE</span>
+        <svg class="wallet-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H6.5A2.5 2.5 0 0 1 4 17.5zM4 7h16M15 13h5"/></svg>
+      </div>
+      <div class="wallet-balance-row">
+        <div class="wallet-balance" id="walletBalance">₦0.00</div>
+        <button class="balance-visibility" type="button" aria-label="Wallet balance is visible">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+        </button>
+      </div>
+      <div class="wallet-divider"></div>
+      <div class="wallet-actions">
+        <a href="wallet.html" class="fund-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Add money</span></a>
+        <a href="transactions.html" class="wallet-transactions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-3-6 3zM9 8h6M9 12h6"/></svg><span>Transactions</span></a>
+      </div>
+    </section>
 
     <section class="shortcut-section" aria-label="Explore services">
-        <div class="shortcut-heading">Explore Services</div>
-        <div class="shortcut-grid">
-            <button class="shortcut-tile" type="button" onclick="document.getElementById('purchaseFlow').scrollIntoView({behavior:'smooth',block:'start'})">
-                <span class="shortcut-icon">📱</span><span>Virtual Numbers</span>
-            </button>
-            <button class="shortcut-tile" type="button" onclick="document.getElementById('purchaseFlow').scrollIntoView({behavior:'smooth',block:'start'})">
-                <span class="shortcut-icon">🌍</span><span>Countries</span>
-            </button>
-            <a class="shortcut-tile" href="orders.html?v=20261028-2">
-                <span class="shortcut-icon">🧾</span><span>My Orders</span>
-            </a>
-            <button class="shortcut-tile" type="button" onclick="openSupportChooser()">
-                <span class="shortcut-icon">💬</span><span>Help &amp; Support</span>
-            </button>
-        </div>
+      <div class="shortcut-heading"><h2>Explore services</h2><a href="orders.html?v=20261028-2">See all</a></div>
+      <div class="shortcut-grid">
+        <button class="shortcut-tile" type="button" onclick="document.getElementById('purchaseFlow').scrollIntoView({behavior:'smooth',block:'start'})">
+          <span class="shortcut-icon icon-blue"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM10 18h4"/></svg></span><span>Virtual<br>Numbers</span>
+        </button>
+        <button class="shortcut-tile" type="button" onclick="document.getElementById('purchaseFlow').scrollIntoView({behavior:'smooth',block:'start'})">
+          <span class="shortcut-icon icon-green"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.5 8.5 0 0 1-3.5-.8L4 20l1.4-3.8A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg></span><span>SMS<br>Verification</span>
+        </button>
+        <button class="shortcut-tile" type="button" onclick="document.getElementById('purchaseFlow').scrollIntoView({behavior:'smooth',block:'start'})">
+          <span class="shortcut-icon icon-orange"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span>Countries</span>
+        </button>
+        <button class="shortcut-tile" type="button" onclick="openSupportChooser()">
+          <span class="shortcut-icon icon-purple"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3v4h4v-4H4ZM20 13h1v4h-4v-4h3ZM17 20h-5"/></svg></span><span>Help &amp;<br>Support</span>
+        </button>
+      </div>
     </section>
 
     <section class="flow-card" id="purchaseFlow">
@@ -1734,24 +1769,38 @@ body{background:#f5f8fc;color:#17243a}
         <div class="flow-header">
 
             <div class="flow-title">
-                Get a Virtual Number
+                Get your virtual number
             </div>
 
             <div class="flow-subtitle">
-                Choose a country, then select a service and price.
+                Choose your preferred number provider.
             </div>
 
         </div>
 
 
         <div class="provider-choice-grid" id="providerChoiceOptions" role="tablist" aria-label="Number providers">
-                <button type="button" class="provider-choice-card active" id="allCountryProviderCard" role="tab" aria-selected="true"><span class="provider-choice-flag">🌍</span><span class="provider-choice-title">All Countries</span><span class="provider-choice-meta">Worldwide numbers</span></button>
-                <button type="button" class="provider-choice-card" id="allCountry2ProviderCard" role="tab" aria-selected="false"><span class="provider-choice-flag">🌐</span><span class="provider-choice-title">All Countries 2</span><span class="provider-choice-meta">More country options</span></button>
-            </div>
+          <button type="button" class="provider-choice-card active" id="allCountryProviderCard" role="tab" aria-selected="true">
+            <span class="provider-card-icon primary-provider"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+            <span class="provider-card-copy"><strong>All Countries 1</strong><small>International number selection</small></span><span class="provider-select">Select</span>
+          </button>
+          <button type="button" class="provider-choice-card" id="allCountry2ProviderCard" role="tab" aria-selected="false">
+            <span class="provider-card-icon"><svg viewBox="0 0 24 24"><path d="M4 8h16M6 4h12l2 4H4zM5 12h14M4 16h16M6 20h12"/></svg></span>
+            <span class="provider-card-copy"><strong>All Countries 2</strong><small>Alternative number selection</small></span><span class="provider-select">Select</span>
+          </button>
+        </div>
 
         <div id="allCountryImportantNotice" class="provider-important-notice hidden" role="note">
             <strong>Important Notice</strong>
             <p>Ensure your VPN matches the country of the number you purchase, especially for WhatsApp verification. Virtual numbers do not guarantee successful verification or SMS delivery, as third-party apps may reject or restrict them. GustoDigit is not responsible for verification failures or issues caused by external platforms.</p>
+        </div>
+
+        <div class="popular-section">
+          <h3>Popular countries</h3>
+          <div class="quick-picks country-showcase" id="countryQuickPicks" aria-label="Popular countries"></div>
+          <h3 class="popular-services-title">Popular services</h3>
+          <div class="quick-picks service-showcase" id="serviceQuickPicks" aria-label="Popular services"></div>
+          <button class="continue-number-btn" id="continueChooseNumber" type="button">Continue to choose number</button>
         </div>
 
         <div class="stepper">
@@ -1863,8 +1912,7 @@ body{background:#f5f8fc;color:#17243a}
                     <span class="search-icon">/</span>
                     <input type="search" id="countrySearch" placeholder="Search country (e.g. USA, US, United States)" autocomplete="off">
                 </div>
-                <div class="quick-picks-label">QUICK SELECT · POPULAR COUNTRIES</div>
-                <div class="quick-picks" id="countryQuickPicks" aria-label="Popular countries"></div>
+                
                 <div class="options-box selector-list collapsed" id="countryOptions">
                     <div class="empty-state">Tap / Select Country to load countries.</div>
                 </div>
@@ -1917,8 +1965,7 @@ body{background:#f5f8fc;color:#17243a}
                 >
 
             </div>
-            <div class="quick-picks-label">QUICK SELECT · POPULAR SERVICES</div>
-            <div class="quick-picks" id="serviceQuickPicks" aria-label="Popular services"></div>
+            
 
             <div
                 class="options-box selector-list collapsed"
@@ -2028,14 +2075,14 @@ body{background:#f5f8fc;color:#17243a}
         <div class="section-head">
 
             <div class="section-title">
-                Recent Purchases
+                Recent activity
             </div>
 
             <a
                 href="orders.html?v=20261028-2"
                 class="see-more"
             >
-                See more →
+                View all
             </a>
 
         </div>
@@ -2093,12 +2140,7 @@ body{background:#f5f8fc;color:#17243a}
         href="dashboard.html"
         class="nav-item active"
     >
-        <span class="nav-icon">
-            ⌂
-        </span>
-        <span>
-            Dashboard
-        </span>
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Home</span>
     </a>
 
     <a
@@ -2114,28 +2156,18 @@ body{background:#f5f8fc;color:#17243a}
     </a>
 
     <a
-        href="transactions.html"
+        href="wallet.html"
         class="nav-item"
     >
-        <span class="nav-icon">
-            ₦
-        </span>
-        <span>
-            Transactions
-        </span>
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H6.5A2.5 2.5 0 0 1 4 17.5zM4 7h16M15 13h5"/></svg></span><span>Wallet</span>
     </a>
 
     <button
         type="button"
         class="nav-item"
-        onclick="openSupportChooser()"
+        onclick="location.href='profile.html'"
     >
-        <span class="nav-icon">
-            ◉
-        </span>
-        <span>
-            Support
-        </span>
+        <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Profile</span>
     </button>
 
 </nav>
@@ -2652,6 +2684,24 @@ body{background:#f5f8fc;color:#17243a}
 
 
 <script>
+
+document.addEventListener("DOMContentLoaded",()=>{
+ const continueButton=document.getElementById("continueChooseNumber");
+ if(continueButton)continueButton.addEventListener("click",()=>{
+   document.body.classList.add("selection-open");
+   const countryPanel=document.getElementById("countryPanel");
+   if(countryPanel)countryPanel.classList.remove("hidden");
+   if(typeof loadProviderCountries==="function")loadProviderCountries();
+   document.getElementById("purchaseFlow").scrollIntoView({behavior:"smooth",block:"start"});
+ });
+ const balanceButton=document.querySelector(".balance-visibility");
+ if(balanceButton)balanceButton.addEventListener("click",()=>{
+   balanceButton.classList.toggle("balance-hidden");
+   const balance=document.getElementById("walletBalance");
+   if(balance){balance.dataset.real=balance.dataset.real||balance.textContent;balance.textContent=balanceButton.classList.contains("balance-hidden")?"₦••••••":balance.dataset.real;}
+ });
+});
+
 /* =========================================================
 SUPABASE
 ========================================================= */
@@ -3372,13 +3422,13 @@ function countryFlag(country){
 }
 function serviceIcon(service){
  const n=String(serviceName(service)||"").toLowerCase();
- if(/whatsapp/.test(n))return "🟢"; if(/telegram/.test(n))return "✈️";
- if(/google|gmail/.test(n))return "🔴"; if(/facebook|meta/.test(n))return "🔵";
- if(/instagram/.test(n))return "📸"; if(/tiktok/.test(n))return "🎵";
- if(/microsoft|outlook/.test(n))return "🪟"; if(/discord/.test(n))return "🎮";
- if(/twitter|x\.com/.test(n))return "𝕏"; if(/amazon/.test(n))return "📦";
- if(/apple|icloud/.test(n))return "🍎"; if(/uber/.test(n))return "🚗";
- return "📱";
+ const icon=(body)=>'<svg class="service-line-icon" viewBox="0 0 24 24" aria-hidden="true">'+body+'</svg>';
+ if(/whatsapp/.test(n))return icon('<path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.5 8.5 0 0 1-3.5-.8L4 20l1.4-3.8A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/>');
+ if(/telegram/.test(n))return icon('<path d="m21 4-7.2 16-3.5-6.2L4 10.5 21 4Z"/><path d="m10.3 13.8 4.5-4.2"/>');
+ if(/facebook|meta/.test(n))return icon('<path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.5C17.2 1.3 16.1 1.2 15 1.2c-3.3 0-5.3 2-5.3 5.5V9H7v4h2.7v8z"/>');
+ if(/google|gmail/.test(n))return icon('<path d="M4 18V6l8 6 8-6v12"/><path d="M4 6h16"/>');
+ if(/instagram/.test(n))return icon('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>');
+ return icon('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 17h6"/>');
 }
 function renderCountryQuickPicks(){
  const host=$("countryQuickPicks"); if(!host)return;
