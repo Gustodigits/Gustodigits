@@ -1192,6 +1192,7 @@ td{
             <div class="stat-card"><div class="stat-label">Sales value</div><div class="stat-value" id="salesTotal">₦0</div></div>
             <div class="stat-card"><div class="stat-label" id="salesCountLabel">Completed orders</div><div class="stat-value" id="salesCount">0</div></div>
             <div class="stat-card"><div class="stat-label">Average order value</div><div class="stat-value" id="salesAverage">₦0</div></div>
+            <div class="stat-card"><div class="stat-label">Total profit</div><div class="stat-value" id="salesProfit">₦0</div></div>
           </div>
           <div id="salesOverviewNote" style="color:var(--muted);font-size:12px;margin-top:10px">Loading today's completed sales…</div>
         </div>
@@ -4091,18 +4092,23 @@ async function loadSalesOverview(){
 async function renderSalesOverview(){
  const range=salesDateRange();if(!range)return;
  const request=++salesRequest;
- const {data,error}=await supabaseClient.rpc("admin_get_sales_overview",{
+ const {data,error}=await supabaseClient.rpc("admin_get_sales_profit_overview",{
   p_start:range.start.toISOString(),p_end:range.end.toISOString(),
   p_status:document.getElementById("salesStatus").value,
   p_service:document.getElementById("salesService").value==="all"?null:document.getElementById("salesService").value
  });
  if(request!==salesRequest)return;
- if(error){document.getElementById("salesOverviewNote").textContent="Unable to calculate sales: "+error.message;return;}
+ if(error){document.getElementById("salesOverviewNote").textContent="Unable to calculate sales and profit: "+error.message;return;}
  const row=Array.isArray(data)?data[0]:data,total=Number(row?.total_sales||0),count=Number(row?.order_count||0),average=Number(row?.average_order_value||0);
  document.getElementById("salesTotal").textContent=formatMoney(total);
  document.getElementById("salesCount").textContent=count.toLocaleString("en-NG");
  document.getElementById("salesAverage").textContent=formatMoney(average);
+ const profitEl=document.getElementById("salesProfit");
+ const missingCosts=Number(row?.orders_missing_provider_cost||0);
+ profitEl.textContent=missingCosts>0?"Unavailable":formatMoney(row?.total_profit||0);
+ profitEl.title=missingCosts>0?missingCosts+" order(s) are missing saved provider cost data.":"Calculated as customer sales minus saved provider cost.";
  document.getElementById("salesCountLabel").textContent=({completed:"Completed orders",failed:"Failed orders",cancelled:"Cancelled orders"})[document.getElementById("salesStatus").value]||"Orders";
+ if(missingCosts>0)document.getElementById("salesOverviewNote").textContent="Profit unavailable: "+missingCosts+" selected order(s) have no saved provider cost. Other figures use the selected date, status and service filters.";
 }
 async function loadCustomerMetrics(){
  try{
