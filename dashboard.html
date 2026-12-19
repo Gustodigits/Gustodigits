@@ -1686,6 +1686,7 @@ body.selection-open #providerFallback{display:block}
 .nav-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav-item.active{color:#2165c9;background:transparent}
 body:not(.selection-open) #providerFallback{display:none}
+body>button[aria-label="Contact Support"]{display:none}
 @media(max-width:390px){.main{padding:8px 12px 24px}.header-inner{padding:10px 13px}.brand-mark{width:47px;height:47px}.shortcut-grid{gap:7px}.shortcut-tile{min-height:112px;font-size:10px}.wallet-card{padding:19px}.wallet-balance{font-size:29px}.provider-choice-grid{padding:0 14px 14px}.flow-header{padding:19px 16px 13px}.popular-section{padding:10px 15px 17px}.country-showcase .quick-pick{min-width:68px}.section-title{font-size:19px}}
 
 </style>
@@ -2689,9 +2690,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  const continueButton=document.getElementById("continueChooseNumber");
  if(continueButton)continueButton.addEventListener("click",()=>{
    document.body.classList.add("selection-open");
-   const countryPanel=document.getElementById("countryPanel");
-   if(countryPanel)countryPanel.classList.remove("hidden");
-   if(typeof loadProviderCountries==="function")loadProviderCountries();
+   if(typeof showStepPanel==="function")showStepPanel(currentStep||1);
+   if(typeof loadProviderCountries==="function" && !countries.length)loadProviderCountries();
    document.getElementById("purchaseFlow").scrollIntoView({behavior:"smooth",block:"start"});
  });
  const balanceButton=document.querySelector(".balance-visibility");
