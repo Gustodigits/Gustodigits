@@ -700,9 +700,11 @@ a{
 .provider-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:0 0 18px;padding:10px 4px;border:0;border-radius:17px;background:transparent;box-shadow:none}.provider-choice-card{box-shadow:0 5px 16px rgba(26,82,125,.07);min-height:124px;padding:16px 12px}.provider-choice-card.active{border-color:#2388e8;background:linear-gradient(145deg,#eaf5ff,#f7fbff);box-shadow:0 0 0 2px rgba(35,136,232,.12),0 8px 18px rgba(35,136,232,.10)}
 .provider-choice-card.active{border-color:#2388e8;background:#eaf5ff;box-shadow:0 0 0 2px rgba(35,136,232,.13),0 5px 12px rgba(35,136,232,.09)}
 .provider-fallback{margin-top:12px;border:1px solid #dbeaf5;background:#f5faff;border-radius:13px;padding:11px;color:#617283;font-size:11px;line-height:1.5}
-.provider-important-notice{margin:-4px 0 14px;padding:12px 13px;border:1px solid #cfe5f8;border-left:3px solid var(--primary);border-radius:12px;background:var(--primary-soft);color:var(--text);font-size:11px;line-height:1.55}
-.provider-important-notice strong{display:block;margin-bottom:4px;color:var(--primary-dark);font-size:12px;font-weight:850}
-.provider-important-notice p{margin:0;color:#526579}
+.provider-important-notice{display:flex;align-items:flex-start;gap:11px;margin:0 0 14px;padding:14px 14px;border:1.5px solid #f0b64b;border-left:5px solid #e59a12;border-radius:13px;background:linear-gradient(135deg,#fff8e8 0%,#fff2d2 100%);color:#573b0b;font-size:12px;line-height:1.6;box-shadow:0 4px 13px rgba(170,112,12,.10)}
+.provider-important-notice .notice-alert-icon{display:flex;align-items:center;justify-content:center;flex:0 0 27px;width:27px;height:27px;border-radius:50%;background:#e59a12;color:#fff;font-size:19px;font-weight:950;line-height:1;box-shadow:0 2px 5px rgba(150,94,0,.18)}
+.provider-important-notice .notice-alert-copy{min-width:0;flex:1}
+.provider-important-notice strong{display:block;margin:0 0 5px;color:#8a5100;font-size:13px;font-weight:950;letter-spacing:.35px;text-transform:uppercase}
+.provider-important-notice p{margin:0;color:#624819;font-size:12px;font-weight:550}
 .provider-fallback button{display:block;width:100%;text-align:left;color:#176fc3;background:transparent;font-weight:800;padding:6px 0 0}
 .provider-choice-card{
     min-width:0;
@@ -1947,9 +1949,12 @@ body.selection-open .selector-list.collapsed{display:none}
           </button>
         </div>
 
-        <div id="allCountryImportantNotice" class="provider-important-notice hidden" role="note">
-            <strong>Important Notice</strong>
-            <p>Ensure your VPN matches the country of the number you purchase, especially for WhatsApp verification. Virtual numbers do not guarantee successful verification or SMS delivery, as third-party apps may reject or restrict them. GustoDigit is not responsible for verification failures or issues caused by external platforms.</p>
+        <div id="allCountryImportantNotice" class="provider-important-notice hidden" role="note" aria-label="Important verification notice">
+            <span class="notice-alert-icon" aria-hidden="true">!</span>
+            <div class="notice-alert-copy">
+                <strong>‼ Important — Please Read Before Continuing</strong>
+                <p>Ensure your VPN matches the country of the number you purchase, especially for WhatsApp verification. Virtual numbers do not guarantee successful verification or SMS delivery, as third-party apps may reject or restrict them. GustoDigit is not responsible for verification failures or issues caused by external platforms.</p>
+            </div>
         </div>
 
         <div class="stepper">
