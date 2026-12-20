@@ -1154,6 +1154,35 @@ td{
       class="page active"
     >
 
+      <!-- WELCOME -->
+
+      <div class="welcome-card">
+
+        <div class="welcome-content">
+
+          <div class="welcome-small">
+            Gustodigits
+          </div>
+
+          <div class="welcome-title">
+            Welcome to Gustodigits Admin Dashboard 👋
+          </div>
+
+          <div class="welcome-text">
+            Manage your virtual-number platform from one place.
+            View customers, monitor orders, manage wallet transactions,
+            and manage SMSBower pricing, services and servers.
+          </div>
+
+          <div class="welcome-hint">
+            ☰ Use the menu to select what you want to manage.
+          </div>
+
+        </div>
+
+      </div>
+
+
       <!-- SALES OVERVIEW -->
       <div class="panel" id="salesOverviewPanel" style="margin-bottom:16px">
         <div class="panel-header" style="align-items:flex-start;gap:12px;flex-wrap:wrap">
@@ -1261,6 +1290,32 @@ td{
 
       </div>
 
+
+      <!-- OVERVIEW -->
+
+      <div class="panel">
+
+        <div class="panel-header">
+
+          <div class="panel-title">
+            Admin Overview
+          </div>
+
+        </div>
+
+        <div class="panel-body">
+
+          <p style="color:#64748b;line-height:1.7;font-size:12px">
+
+            Use the menu or Quick Access above to manage
+            Gustodigits users, virtual-number orders,
+            wallet transactions and SMSBower settings.
+
+          </p>
+
+        </div>
+
+      </div>
 
     </section>
 
@@ -2308,15 +2363,9 @@ function showPage(
     );
 
 
-  // Load management data only when its menu page is opened.
-  // The dashboard itself stays focused on sales and business metrics.
-  if(page === "users"){
-    void loadUsers();
-  }else if(page === "orders"){
-    void Promise.allSettled([loadUsers(),loadOrders()]);
-  }else if(page === "transactions"){
-    void loadTransactions();
-  }else if(page === "markup"){
+  // Load SMSBower data only when its section is opened. Fetching provider
+  // countries/services during login can stall low-memory mobile browsers.
+  if(page === "markup"){
     void loadSmsAdminData();
   }
 }
@@ -2328,15 +2377,18 @@ function showPage(
 
 async function loadEverything(){
 
-  // Only dashboard summaries are loaded on entry. User, order and
-  // transaction tables are fetched when their hamburger-menu pages open.
+  // Dashboard totals are calculated in PostgreSQL with exact COUNT/SUM
+  // queries, independently of the 1,000-row Data API response limit.
   await Promise.allSettled([
     loadDashboardStats(),
-    loadSalesOverview(),
-    loadCustomerMetrics()
+    loadUsers(),
+    loadOrders(),
+    loadTransactions()
   ]);
 
   updateStats();
+  void loadSalesOverview();
+  void loadCustomerMetrics();
 }
 
 async function loadDashboardStats(){
