@@ -2455,21 +2455,18 @@ async function loadUsers(){
 
   try{
 
-    const {
-      data,
-      error
-    } =
-      await supabaseClient.rpc(
-        "admin_get_users_v2"
-      );
+    const allUsers = [];
+    for(let from = 0; ; from += 1000){
+      const { data, error } = await supabaseClient
+        .rpc("admin_get_users_v2")
+        .range(from, from + 999);
+      if(error) throw error;
+      const page = Array.isArray(data) ? data : [];
+      allUsers.push(...page);
+      if(page.length < 1000) break;
+    }
 
-    if(error)
-      throw error;
-
-    users =
-      Array.isArray(data)
-        ? data
-        : [];
+    users = allUsers;
 
     renderUsers(
       users
