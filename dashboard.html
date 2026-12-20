@@ -6718,5 +6718,8 @@ document.addEventListener(
 );
 </script>
 
+<script>
+(function(){async function mark(){try{const {data:{user},error}=await supabaseClient.auth.getUser();if(!error&&user){const {error:activityError}=await supabaseClient.rpc("record_customer_activity");if(activityError)console.warn("Customer activity tracking:",activityError.message);}}catch(e){console.warn("Customer activity tracking unavailable:",e);}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mark,{once:true});else mark();})();
+</script>
 </body>
 </html>
