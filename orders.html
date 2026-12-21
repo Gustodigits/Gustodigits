@@ -106,10 +106,10 @@ async function callProvider(action,payload={}){
   return {ok:true,orders:visible};
  }
  const provider=String(payload.provider||'virtual-sms-api').toLowerCase();
- const functionUrl=(provider==='text-verified-api'||provider==='textverified')?TEXT_VERIFIED_FUNCTION_URL:
-  (provider==='fetchsms-api'||provider==='fetchsms')?`${SUPABASE_URL}/functions/v1/fetchsms-api`:
-  (provider==='grizzly')?`${SUPABASE_URL}/functions/v1/grizzly`:
-  (provider==='sms-bower'||provider==='smsbower-api'||provider==='smsbower'||provider.startsWith('smsbower')?`${SUPABASE_URL}/functions/v1/smsbower-api`:VIRTUAL_SMS_FUNCTION_URL);
+ const functionUrl=(provider==='smsbower-api'||provider==='smsbower'||provider==='sms-bower'||provider.startsWith('smsbower'))?`${SUPABASE_URL}/functions/v1/smsbower-api`:
+  (provider==='virtual-sms-api'||provider==='virtualsms'||provider==='virtual-sms')?VIRTUAL_SMS_FUNCTION_URL:
+  (provider==='text-verified-api'||provider==='textverified')?TEXT_VERIFIED_FUNCTION_URL:
+  (()=>{throw new Error("Unsupported number provider. Please contact support.");})();
  const requestPayload={...payload};
  delete requestPayload.provider;
  const isSmsBower=provider==='smsbower'||provider==='smsbower-api'||provider==='sms-bower'||provider.startsWith('smsbower');
@@ -127,16 +127,15 @@ function createOrderCard(order){const rawStatus=normalizeStatus(order.raw?.statu
 function findOrder(activationId){return currentOrders.find(o=>String(o.activationId)===String(activationId))||null;}
 function providerFunctionName(order){
  const raw=order?.raw||{};
- const poolId=String(raw.numpool_order_id||"").toLowerCase().trim();
- if(poolId.startsWith("grizzly:"))return "grizzly";
- const values=[order?.provider,raw.provider,raw.provider_name,raw.provider_id,raw.server_id,raw.server_name].map(v=>String(v||"").toLowerCase().trim()).join(" ");
- if(/\bgrizzly\b/.test(values))return "grizzly";
- if(/fetch\s*sms|fetchsms/.test(values))return "fetchsms-api";
- if(/textverified|text-verified/.test(values))return "text-verified-api";
+ const values=[order?.provider,raw.provider,raw.provider_name,raw.server_name].map(v=>String(v||"").toLowerCase().trim()).join(" ");
  if(/smsbower|sms-bower/.test(values))return "smsbower-api";
  if(/virtualsms|virtual-sms/.test(values))return "virtual-sms-api";
+ // Older SMSBower orders stored only their numeric provider/server ID.
  if(/^\d+$/.test(String(raw.provider_id||raw.server_id||order?.provider||"").trim()))return "smsbower-api";
- return "virtual-sms-api";
+ // Keep read/cancel support for older TextVerified orders; it is not an active
+ // provider choice in the customer dashboard.
+ if(/textverified|text-verified/.test(values))return "text-verified-api";
+ throw new Error("This order's provider could not be identified. Please contact support.");
 }
 $('orderList').addEventListener('click',async event=>{const copy=event.target.closest('[data-copy]');if(copy){try{await navigator.clipboard.writeText(copy.dataset.copy||'');const old=copy.textContent;copy.textContent='✅ Copied';setTimeout(()=>copy.textContent=old,1400);}catch{showToast('Could not copy. Please copy it manually.');}return;}const get=event.target.closest('[data-get-code]');if(get){const order=findOrder(get.dataset.getCode);if(order)await getCode(order,get);return;}const cancel=event.target.closest('[data-cancel]');if(cancel){const order=findOrder(cancel.dataset.cancel);if(order){pendingCancelOrder=order;$('cancelModal').classList.add('show');}}});
 async function getCode(order,button){const activationId=order.activationId;if(!activationId||activationId.startsWith('pending:')){showToast('A confirmed provider activation ID was not found.');return;}button.disabled=true;button.textContent='Checking...';try{await callProvider('status',{orderId:order.id,order_id:order.id,activation_id:activationId,activationId,provider:providerFunctionName(order)});await loadOrders();const latest=findOrder(activationId);showToast(latest?.code?'Verification code received.':'Status checked. If the SMS has not arrived, try again shortly.');}catch(error){showToast(error?.message||'Unable to check code right now.');}finally{const current=findOrder(activationId);if(current){const b=[...$('orderList').querySelectorAll('[data-get-code]')].find(x=>x.dataset.getCode===activationId);if(b){b.disabled=false;b.textContent='Get Code';}}}}
