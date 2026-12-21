@@ -3673,7 +3673,7 @@ function renderCountryQuickPicks(){
  const host=$("countryQuickPicks");if(!host)return;
  const list=[],used=new Set();
  const usEntries=countries.filter(c=>countryISO(c)==="us");
- const virtualUs=usEntries.find(c=>/\\bvirtual\\b/i.test(countryName(c)));
+ const virtualUs=usEntries.find(c=>/\bvirtual\b/i.test(countryName(c)));
  const normalUs=usEntries.find(c=>c!==virtualUs);
  if(virtualUs){used.add(virtualUs);list.push({country:virtualUs,label:"USA Virtual"});}
  if(normalUs){used.add(normalUs);list.push({country:normalUs,label:"USA"});}
