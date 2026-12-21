@@ -76,7 +76,7 @@ function normalizeOrder(order){
  // Keep failed/cancelled/refunded history visible when a real number was issued.
  // The order card below reflects its status instead of silently hiding it.
  const number=String(order.phone_number??order.phoneNumber??order.phone??order.number??'').trim();
- const providerActivation=String(order.provider_activation_id??order.providerActivationId??order.activation_id??order.activationId??order.numpool_order_id??order.numpoolOrderId??'').trim().replace(/^smsbower:/i,'');
+ const providerActivation=String(order.provider_activation_id??order.providerActivationId??order.activation_id??order.activationId??order.numpool_order_id??order.numpoolOrderId??'').trim().replace(/^(?:smsbower|grizzly):/i,'');
  // Keep the complete order history, including provider reservations without a returned
  // number and orders cancelled/refunded by an administrator.
  const hasNumber=Boolean(number&&number!=='—'&&!/^(number purchased|pending|unknown)$/i.test(number));
