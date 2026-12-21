@@ -3671,14 +3671,19 @@ function serviceIcon(service){
 }
 function renderCountryQuickPicks(){
  const host=$("countryQuickPicks");if(!host)return;
- const preferred=[["United States",["united states","usa","america"],"us"],["United Kingdom",["united kingdom","great britain","britain","uk"],"gb"],["Nigeria",["nigeria"],"ng"],["Canada",["canada"],"ca"],["Germany",["germany"],"de"],["France",["france"],"fr"],["India",["india"],"in"],["Australia",["australia"],"au"]];
- const used=new Set(),list=[];
+ const list=[],used=new Set();
+ const usEntries=countries.filter(c=>countryISO(c)==="us");
+ const virtualUs=usEntries.find(c=>/\\bvirtual\\b/i.test(countryName(c)));
+ const normalUs=usEntries.find(c=>c!==virtualUs);
+ if(virtualUs){used.add(virtualUs);list.push({country:virtualUs,label:"USA Virtual"});}
+ if(normalUs){used.add(normalUs);list.push({country:normalUs,label:"USA"});}
+ const preferred=[["United Kingdom",["united kingdom","great britain","britain","uk"],"gb"],["Nigeria",["nigeria"],"ng"],["Canada",["canada"],"ca"],["Germany",["germany"],"de"],["France",["france"],"fr"],["India",["india"],"in"],["Australia",["australia"],"au"]];
  preferred.forEach(([label,terms,iso])=>{
   const found=countries.find(c=>countryISO(c)===iso||terms.some(t=>countryName(c).toLowerCase().includes(t)));
-  if(found&&!used.has(countryKey(found))){used.add(countryKey(found));list.push(found);}
+  if(found&&!used.has(found)){used.add(found);list.push({country:found,label:countryName(found)||label});}
  });
- host.innerHTML=list.map(c=>{const key=countryKey(c),active=selectedCountry&&countryKey(selectedCountry)===key;return '<button type="button" class="quick-pick '+(active?'selected':'')+'" data-quick-country="'+escapeHtml(key)+'"><span class="quick-pick-icon">'+countryFlag(c)+'</span><span class="quick-pick-name">'+escapeHtml(countryName(c))+'</span></button>';}).join("");
- host.querySelectorAll("[data-quick-country]").forEach(b=>b.addEventListener("click",()=>{const c=countries.find(x=>countryKey(x)===b.dataset.quickCountry);if(c)selectCountry(c);}));
+ host.innerHTML=list.map(({country:c,label})=>{const index=countries.indexOf(c),active=selectedCountry===c;return '<button type="button" class="quick-pick '+(active?'selected':'')+'" data-quick-country="'+index+'"><span class="quick-pick-icon">'+countryFlag(c)+'</span><span class="quick-pick-name">'+escapeHtml(label)+'</span></button>';}).join("");
+ host.querySelectorAll("[data-quick-country]").forEach(b=>b.addEventListener("click",()=>{const c=countries[Number(b.dataset.quickCountry)];if(c)selectCountry(c);}));
  host.classList.remove("hidden");host.style.display=list.length?"flex":"none";
 }
 function renderServiceQuickPicks(){
