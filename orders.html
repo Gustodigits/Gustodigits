@@ -130,12 +130,12 @@ function providerFunctionName(order){
  const poolId=String(raw.numpool_order_id||"").toLowerCase().trim();
  if(poolId.startsWith("grizzly:"))return "grizzly";
  const values=[order?.provider,raw.provider,raw.provider_name,raw.provider_id,raw.server_id,raw.server_name].map(v=>String(v||"").toLowerCase().trim()).join(" ");
- if(/\\bgrizzly\\b/.test(values))return "grizzly";
- if(/fetch\\s*sms|fetchsms/.test(values))return "fetchsms-api";
+ if(/\bgrizzly\b/.test(values))return "grizzly";
+ if(/fetch\s*sms|fetchsms/.test(values))return "fetchsms-api";
  if(/textverified|text-verified/.test(values))return "text-verified-api";
  if(/smsbower|sms-bower/.test(values))return "smsbower-api";
  if(/virtualsms|virtual-sms/.test(values))return "virtual-sms-api";
- if(/^\\d+$/.test(String(raw.provider_id||raw.server_id||order?.provider||"").trim()))return "smsbower-api";
+ if(/^\d+$/.test(String(raw.provider_id||raw.server_id||order?.provider||"").trim()))return "smsbower-api";
  return "virtual-sms-api";
 }
 $('orderList').addEventListener('click',async event=>{const copy=event.target.closest('[data-copy]');if(copy){try{await navigator.clipboard.writeText(copy.dataset.copy||'');const old=copy.textContent;copy.textContent='✅ Copied';setTimeout(()=>copy.textContent=old,1400);}catch{showToast('Could not copy. Please copy it manually.');}return;}const get=event.target.closest('[data-get-code]');if(get){const order=findOrder(get.dataset.getCode);if(order)await getCode(order,get);return;}const cancel=event.target.closest('[data-cancel]');if(cancel){const order=findOrder(cancel.dataset.cancel);if(order){pendingCancelOrder=order;$('cancelModal').classList.add('show');}}});
