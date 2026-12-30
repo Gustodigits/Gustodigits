@@ -23,6 +23,10 @@ header{width:100%;position:relative;z-index:20;background:rgba(255,255,255,.82);
 .logo-text{font-size:19px;font-weight:850;letter-spacing:-.5px;color:#173246;white-space:nowrap}
 .logo-text span{color:var(--blue)}
 .nav-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nav-public-link{color:#426176;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+.nav-public-link:hover{color:var(--blue)}
+@media(max-width:850px){.nav-public-link{font-size:11px}}
+@media(max-width:520px){.nav-public-link{font-size:10px}}
 
 /* BUTTONS */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:0 19px;border-radius:10px;font-size:14px;font-weight:750;text-decoration:none;transition:.25s ease;cursor:pointer}
@@ -169,6 +173,9 @@ a:focus-visible{outline:2px solid var(--blue-light);outline-offset:4px}
         </a>
 
         <div class="nav-actions">
+            <a href="about.html" class="nav-public-link">About</a>
+            <a href="faq.html" class="nav-public-link">FAQ</a>
+            <a href="terms.html" class="nav-public-link">Policies</a>
             <a href="login.html" class="btn btn-login">Login</a>
             <a href="register.html" class="btn btn-blue">Create Account</a>
         </div>
